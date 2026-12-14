@@ -1,31 +1,55 @@
-# NEXORA Movies — starter website
+# NEXORA Movies — shared database edition
 
-A responsive, static movie-discovery site built with HTML, CSS and vanilla JavaScript. It can be deployed to Vercel without a build step.
+This version keeps the existing NEXORA+ public design and replaces browser-only `localStorage` with Cloudflare D1. Movie changes made by the admin are shared with all visitors.
 
 ## Included
-- Responsive dark movie-poster layout
-- Search and language filters
-- Movie details modal
-- Admin editor to add/edit/delete entries
-- Telegram channel URL setting
-- No framework installation or build command required
+- Public movie catalogue, search and language filters
+- Shared D1 storage for movies and Telegram channel URL
+- Admin password login
+- HttpOnly, Secure, SameSite session cookie (8-hour session)
+- Password and session signing key are Cloudflare secrets, not stored in website files
+- Edit and delete movie records
 
-## Important data limitation
-The admin editor stores data in the current browser's `localStorage`. That means changes are visible only in that same browser on that same device. They are not saved to a server and are not visible to public visitors on other devices. This is intentionally a starter/demo editor, not a secure production CMS. For a public site with shared updates, connect Supabase (or another database) and add server-side admin authentication before launch. Never store an admin password or secret API key in front-end JavaScript.
+## Before deployment
+You need a Cloudflare account and the GitHub repository connected to this Worker project.
 
-## Run locally
-Open `index.html` in a browser. For best results, use a local static server, e.g. `npx serve .` from this folder.
+### 1. Create a D1 database
+In Cloudflare Dashboard:
+1. Open **Storage & databases → D1 SQL Database**.
+2. Select **Create database**.
+3. Name it `nexora-movies-db`.
+4. Open the new database and copy its **Database ID**.
 
-## Deploy to Vercel
-1. Create a GitHub repository and upload the files in this folder (`index.html`, `admin.html`, `styles.css`, `app.js`, `admin.js`).
-2. In Vercel, choose **Add New → Project**, import that repository.
-3. Framework preset: **Other**. Build command: leave empty. Output directory: `.` (project root).
-4. Deploy. Vercel will provide a public URL.
+### 2. Add the database ID
+In GitHub, open `wrangler.jsonc`, choose Edit, and replace:
+`REPLACE_WITH_YOUR_D1_DATABASE_ID`
+with the real Database ID from Cloudflare. Save/commit the file.
 
-Alternatively, use Vercel CLI from this folder: `npm i -g vercel`, then `vercel` for preview or `vercel --prod` for production.
+### 3. Add secrets (do not put these in GitHub)
+In Cloudflare Dashboard, open the `nexora-movies` Worker → **Settings → Variables and Secrets**.
+Add these as **Secrets**:
+- `ADMIN_PASSWORD` — choose a long, unique admin password (at least 16 characters).
+- `SESSION_SECRET` — a separate random secret, at least 32 characters.
 
-## Add a movie
-Open `https://YOUR-DOMAIN/admin.html` in the same browser where you will preview the site. Enter a title, poster image URL, language, year, description, and a viewing link you have permission to distribute. Save, then open the home page in that same browser.
+Never share these values in chat or commit them to GitHub.
 
-## Rights and links
-Only publish posters, descriptions, trailers, streams, and downloads that you own or have permission to distribute. Do not use a link shortener to disguise unauthorized copies. Review the shortener's terms and applicable law before using any monetized redirects.
+### 4. Apply the database migration
+In Cloudflare Dashboard, open the D1 database → **Console** and run the complete contents of `migrations/0001_init.sql`. This creates the movies/settings tables. (If you have Wrangler available, you can instead run `npx wrangler d1 migrations apply nexora-movies-db --remote` from the project folder.)
+
+### 5. Deploy
+The Cloudflare Worker project must use:
+- Build command: leave blank
+- Deploy command: `npx wrangler deploy`
+- Root directory: `/`
+
+After committing `wrangler.jsonc` and the new files, trigger a new deployment. Check the build log and confirm deployment succeeds.
+
+## Admin use
+Open `https://YOUR-WORKER-DOMAIN/admin.html`, sign in using the `ADMIN_PASSWORD` secret, and add movies. Movie records and the Telegram channel URL are stored in D1 and are visible to all visitors.
+
+## Important security and publishing notes
+- Keep the repository private if you prefer, but the deployed website itself is public.
+- Do not put passwords, API tokens, or private keys in HTML, JavaScript, GitHub files, or movie descriptions.
+- Only add viewing/download links and posters for content you own or are authorized to distribute.
+- This is a basic single-admin password gate. For a business with multiple admins or stronger access controls, use Cloudflare Access or a dedicated identity provider and enable rate limiting.
+- Back up the D1 database before major changes.

@@ -1,8 +1,19 @@
-
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nexora-movies",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexora-movies-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
