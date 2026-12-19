@@ -1,19 +1,122 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0d">
-<meta name="description" content="NEXORA — discover movie details, posters and official viewing links."><title>NEXORA — Movies</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="description" content="NEXORA — discover movie details, posters and official viewing links.">
+<title>NEXORA — Movies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html">NEXORA<span>+</span></a><nav><a href="#latest">Movies</a><a href="#about">About</a><a id="telegramTop" class="telegram-link" href="https://t.me/" target="_blank" rel="noopener">Telegram ↗</a></nav></header>
+
+<header class="topbar">
+<a class="brand" href="index.html">NEXORA<span>+</span></a>
+<nav>
+<a href="#latest">Movies</a>
+<a href="#about">About</a>
+<a id="telegramTop" class="telegram-link" href="https://t.me/" target="_blank" rel="noopener">Telegram ↗</a>
+</nav>
+</header>
+
 <main>
-<section class="hero"><div class="hero-copy"><p class="eyebrow">YOUR MOVIE DISCOVERY SPACE</p><h1>Stories worth<br><em>watching.</em></h1><p class="hero-sub">Explore movie posters, details and authorized viewing links — all in one place.</p><a class="primary-btn" href="#latest">Explore movies <span>↓</span></a></div><div class="hero-art"><div class="art-glow"></div><div class="art-card art-back"><span>THE NEXT<br>CHAPTER</span></div><div class="art-card art-front"><small>NEXORA ORIGINALS</small><b>YOUR<br>STORY<br>STARTS<br>HERE.</b><i>DISCOVER • WATCH • REPEAT</i></div></div></section>
-<section class="notice"><span class="notice-icon">➤</span><span>Join our Telegram channel for updates</span><a id="telegramBanner" href="https://t.me/" target="_blank" rel="noopener">JOIN CHANNEL ↗</a></section>
-<section id="latest" class="catalog"><div class="section-head"><div><p class="eyebrow">FIND YOUR NEXT WATCH</p><h2>Recently added</h2></div><span id="movieCount" class="count">0 TITLES</span></div>
-<div class="toolbar"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search movies, language, genre..."></label><div id="filters" class="filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Kannada">Kannada</button><button class="filter" data-filter="Hindi">Hindi</button><button class="filter" data-filter="Tamil">Tamil</button><button class="filter" data-filter="Telugu">Telugu</button><button class="filter" data-filter="Other">Other</button></div></div>
-<div id="movieGrid" class="movie-grid" aria-live="polite"></div><p id="emptyState" class="empty hidden">No titles found. Try another search.</p></section>
-<section id="about" class="about"><p class="eyebrow">ABOUT NEXORA</p><h2>One place for<br><em>movie discovery.</em></h2><p>NEXORA is a movie discovery website. Viewing and download links are provided only for content that NEXORA or its publishers are authorized to distribute.</p></section>
-</main><footer><a class="brand" href="index.html">NEXORA<span>+</span></a><span>© <span id="year"></span> NEXORA. All rights reserved.</span><a href="admin.html">Admin</a></footer>
-<div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-backdrop" data-close="true"></div><article class="modal-panel"><button class="modal-close" id="modalClose" aria-label="Close">×</button><img id="modalPoster" alt="Movie poster"><div class="modal-info"><p id="modalMeta" class="eyebrow"></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><a id="watchLink" class="primary-btn" href="#" target="_blank" rel="noopener">Open authorized link ↗</a><p class="fineprint">Only access content you are authorized to view or download.</p></div></article></div>
-<script src="app.js"></script></body></html>
+
+<section class="hero">
+<div class="hero-copy">
+<p class="eyebrow">YOUR MOVIE DISCOVERY SPACE</p>
+<h1>Stories worth<br><em>watching.</em></h1>
+<p class="hero-sub">Explore movie posters, details and authorized viewing links — all in one place.</p>
+<a class="primary-btn" href="#latest">Explore movies <span>↓</span></a>
+</div>
+
+<!-- Latest 5 movie poster slider -->
+<div class="hero-slider" id="heroSlider">
+<div class="slider-heading">
+<span>NOW SHOWING</span>
+<span id="sliderPosition">01 / 05</span>
+</div>
+
+<div class="slider-window">
+<div class="slider-track" id="sliderTrack">
+<div class="slider-loading">Loading latest movies...</div>
+</div>
+</div>
+
+<div class="slider-controls">
+<button type="button" id="sliderPrev" aria-label="Previous movie">←</button>
+<div class="slider-dots" id="sliderDots"></div>
+<button type="button" id="sliderNext" aria-label="Next movie">→</button>
+</div>
+</div>
+</section>
+
+<section class="notice">
+<span class="notice-icon">➤</span>
+<span>Join our Telegram channel for updates</span>
+<a id="telegramBanner" href="https://t.me/" target="_blank" rel="noopener">JOIN CHANNEL ↗</a>
+</section>
+
+<section id="latest" class="catalog">
+<div class="section-head">
+<div>
+<p class="eyebrow">FIND YOUR NEXT WATCH</p>
+<h2>Recently added</h2>
+</div>
+<span id="movieCount" class="count">0 TITLES</span>
+</div>
+
+<div class="toolbar">
+<label class="search">
+<span>⌕</span>
+<input id="searchInput" type="search" placeholder="Search movies, language, genre...">
+</label>
+<div id="filters" class="filters">
+<button class="filter active" data-filter="All">All</button>
+<button class="filter" data-filter="Kannada">Kannada</button>
+<button class="filter" data-filter="Hindi">Hindi</button>
+<button class="filter" data-filter="Tamil">Tamil</button>
+<button class="filter" data-filter="Telugu">Telugu</button>
+<button class="filter" data-filter="Other">Other</button>
+</div>
+</div>
+
+<div id="movieGrid" class="movie-grid" aria-live="polite"></div>
+<p id="emptyState" class="empty hidden">No titles found. Try another search.</p>
+</section>
+
+<section id="about" class="about">
+<p class="eyebrow">ABOUT NEXORA</p>
+<h2>One place for<br><em>movie discovery.</em></h2>
+<p>NEXORA is a movie discovery website. Viewing and download links are provided only for content that NEXORA or its publishers are authorized to distribute.</p>
+</section>
+
+</main>
+
+<footer>
+<a class="brand" href="index.html">NEXORA<span>+</span></a>
+<span>© <span id="year"></span> NEXORA. All rights reserved.</span>
+<a href="admin.html">Admin</a>
+</footer>
+
+<div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-backdrop" data-close="true"></div>
+<article class="modal-panel">
+<button class="modal-close" id="modalClose" aria-label="Close">×</button>
+<img id="modalPoster" alt="Movie poster">
+<div class="modal-info">
+<p id="modalMeta" class="eyebrow"></p>
+<h2 id="modalTitle"></h2>
+<p id="modalDescription"></p>
+<a id="watchLink" class="primary-btn" href="#" target="_blank" rel="noopener">Open authorized link ↗</a>
+<p class="fineprint">Only access content you are authorized to view or download.</p>
+</div>
+</article>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
