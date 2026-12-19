@@ -21,6 +21,9 @@ if (document.getElementById('movieGrid')) {
 
   const grid = document.getElementById('movieGrid');
   const search = document.getElementById('searchInput');
+  const track = document.getElementById('sliderTrack');
+  const dots = document.getElementById('sliderDots');
+  const position = document.getElementById('sliderPosition');
 
   function languages(m) {
     return String(m.language || '')
@@ -34,11 +37,17 @@ if (document.getElementById('movieGrid')) {
 
     const items = movies.filter(m => {
       const langs = languages(m);
+
       const languageMatch =
         active === 'All' ||
         (active === 'Other'
-          ? !langs.some(x => ['Kannada','Hindi','Tamil','Telugu'].includes(x))
-          : langs.some(x => x.toLowerCase() === active.toLowerCase()));
+          ? !langs.some(x =>
+              ['Kannada', 'Hindi', 'Tamil', 'Telugu']
+                .includes(x)
+            )
+          : langs.some(x =>
+              x.toLowerCase() === active.toLowerCase()
+            ));
 
       const searchText = [
         m.title, m.language, m.genre, m.year
@@ -55,10 +64,12 @@ if (document.getElementById('movieGrid')) {
     );
 
     grid.innerHTML = items.map(m => `
-      <article class="movie-card" tabindex="0" data-id="${esc(m.id)}">
+      <article class="movie-card" tabindex="0"
+        data-id="${esc(m.id)}">
         <div class="poster-wrap">
           ${m.poster
-            ? `<img loading="lazy" src="${esc(m.poster)}"
+            ? `<img loading="lazy"
+                src="${esc(m.poster)}"
                 alt="${esc(m.title)} poster"
                 onerror="this.outerHTML='<div class=\\'poster-placeholder\\'>POSTER UNAVAILABLE</div>'">`
             : '<div class="poster-placeholder">NEXORA</div>'}
@@ -72,7 +83,10 @@ if (document.getElementById('movieGrid')) {
     `).join('');
 
     grid.querySelectorAll('.movie-card').forEach(card => {
-      card.addEventListener('click', () => openMovie(card.dataset.id));
+      card.addEventListener('click', () =>
+        openMovie(card.dataset.id)
+      );
+
       card.addEventListener('keydown', e => {
         if (e.key === 'Enter') openMovie(card.dataset.id);
       });
@@ -84,10 +98,15 @@ if (document.getElementById('movieGrid')) {
     if (!m) return;
 
     document.getElementById('modalPoster').src = m.poster || '';
-    document.getElementById('modalPoster').alt = m.title + ' poster';
+    document.getElementById('modalPoster').alt =
+      m.title + ' poster';
+
     document.getElementById('modalTitle').textContent = m.title;
+
     document.getElementById('modalMeta').textContent =
-      [m.language, m.year, m.genre].filter(Boolean).join(' · ');
+      [m.language, m.year, m.genre]
+        .filter(Boolean).join(' · ');
+
     document.getElementById('modalDescription').textContent =
       m.description || 'Movie details will be added soon.';
 
@@ -95,15 +114,19 @@ if (document.getElementById('movieGrid')) {
     link.href = m.link || '#';
     link.style.display = m.link ? 'inline-flex' : 'none';
 
-    document.getElementById('movieModal').classList.remove('hidden');
+    document.getElementById('movieModal')
+      .classList.remove('hidden');
   }
 
   function closeMovie() {
-    document.getElementById('movieModal').classList.add('hidden');
+    document.getElementById('movieModal')
+      .classList.add('hidden');
   }
 
   document.getElementById('modalClose').onclick = closeMovie;
-  document.querySelector('.modal-backdrop').onclick = closeMovie;
+
+  document.querySelector('.modal-backdrop')
+    .onclick = closeMovie;
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeMovie();
@@ -114,9 +137,11 @@ if (document.getElementById('movieGrid')) {
   document.querySelectorAll('.filter').forEach(b => {
     b.addEventListener('click', () => {
       active = b.dataset.filter;
+
       document.querySelectorAll('.filter').forEach(x =>
         x.classList.toggle('active', x === b)
       );
+
       render();
     });
   });
@@ -124,66 +149,81 @@ if (document.getElementById('movieGrid')) {
   document.getElementById('year').textContent =
     new Date().getFullYear();
 
-  // Latest five movie poster slider
+  // Latest five movie slider
   function renderHero() {
-    const slides = document.getElementById('heroSlides');
-    const dots = document.getElementById('heroDots');
-
-    if (!slides || !dots) return;
+    if (!track || !dots) return;
 
     heroMovies = movies.slice(0, 5);
+    slideIndex = 0;
 
     if (!heroMovies.length) {
-      slides.innerHTML = `
-        <div class="hero-slide-placeholder">
-          <span>NEXORA+</span>
-          <small>Add movies from Admin to see posters here.</small>
+      track.innerHTML = `
+        <div class="slider-loading">
+          No movies available yet.
         </div>`;
       dots.innerHTML = '';
+      if (position) position.textContent = '00 / 00';
       return;
     }
 
-    slides.innerHTML = heroMovies.map((m, i) => `
-      <div class="hero-slide ${i === 0 ? 'active' : ''}"
-           style="background-image:url('${esc(m.poster || '')}')">
+    track.innerHTML = heroMovies.map((m, i) => `
+      <article class="hero-slide ${i === 0 ? 'active' : ''}"
+        style="background-image:url('${esc(m.poster || '')}')">
         <div class="hero-slide-overlay">
           <small>${esc(m.language || 'MOVIE')}</small>
           <h2>${esc(m.title)}</h2>
           <span>${esc(m.year || '')}</span>
           <button type="button" class="hero-view-btn"
-                  data-hero-id="${esc(m.id)}">View details ↗</button>
+            data-hero-id="${esc(m.id)}">
+            View details ↗
+          </button>
         </div>
-      </div>
+      </article>
     `).join('');
 
     dots.innerHTML = heroMovies.map((m, i) => `
-      <button type="button" class="hero-dot ${i === 0 ? 'active' : ''}"
-              data-slide="${i}" aria-label="Show movie ${i + 1}"></button>
+      <button type="button"
+        class="hero-dot ${i === 0 ? 'active' : ''}"
+        data-slide="${i}"
+        aria-label="Show movie ${i + 1}">
+      </button>
     `).join('');
 
-    slides.querySelectorAll('[data-hero-id]').forEach(btn => {
+    track.querySelectorAll('[data-hero-id]').forEach(btn => {
       btn.onclick = () => openMovie(btn.dataset.heroId);
     });
 
     dots.querySelectorAll('[data-slide]').forEach(btn => {
-      btn.onclick = () => showSlide(Number(btn.dataset.slide));
+      btn.onclick = () => {
+        showSlide(Number(btn.dataset.slide));
+        startSlider();
+      };
     });
 
+    showSlide(0);
     startSlider();
   }
 
   function showSlide(index) {
     if (!heroMovies.length) return;
 
-    slideIndex = (index + heroMovies.length) % heroMovies.length;
+    slideIndex =
+      (index + heroMovies.length) % heroMovies.length;
 
-    document.querySelectorAll('.hero-slide').forEach((el, i) =>
-      el.classList.toggle('active', i === slideIndex)
-    );
+    track.querySelectorAll('.hero-slide').forEach((el, i) => {
+      el.classList.toggle('active', i === slideIndex);
+    });
 
-    document.querySelectorAll('.hero-dot').forEach((el, i) =>
-      el.classList.toggle('active', i === slideIndex)
-    );
+    dots.querySelectorAll('.hero-dot').forEach((el, i) => {
+      el.classList.toggle('active', i === slideIndex);
+    });
+
+    if (position) {
+      position.textContent =
+        String(slideIndex + 1).padStart(2, '0') +
+        ' / ' +
+        String(heroMovies.length).padStart(2, '0');
+    }
   }
 
   function startSlider() {
@@ -196,18 +236,22 @@ if (document.getElementById('movieGrid')) {
     }
   }
 
-  const prev = document.getElementById('heroPrev');
-  const next = document.getElementById('heroNext');
+  const prev = document.getElementById('sliderPrev');
+  const next = document.getElementById('sliderNext');
 
-  if (prev) prev.onclick = () => {
-    showSlide(slideIndex - 1);
-    startSlider();
-  };
+  if (prev) {
+    prev.onclick = () => {
+      showSlide(slideIndex - 1);
+      startSlider();
+    };
+  }
 
-  if (next) next.onclick = () => {
-    showSlide(slideIndex + 1);
-    startSlider();
-  };
+  if (next) {
+    next.onclick = () => {
+      showSlide(slideIndex + 1);
+      startSlider();
+    };
+  }
 
   Promise.all([
     api('/api/movies'),
@@ -228,6 +272,8 @@ if (document.getElementById('movieGrid')) {
   }).catch(() => {
     document.getElementById('emptyState').textContent =
       'Unable to load movies. Please try again later.';
-    document.getElementById('emptyState').classList.remove('hidden');
+
+    document.getElementById('emptyState')
+      .classList.remove('hidden');
   });
 }
