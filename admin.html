@@ -1,13 +1,183 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0d"><title>NEXORA Admin</title><link rel="stylesheet" href="styles.css"></head>
-<body><header class="topbar"><a class="brand" href="index.html">NEXORA<span>+</span></a><nav><a href="index.html">View website ↗</a></nav></header>
-<main class="admin-body"><div class="admin-head"><div><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Movie admin</h1></div><button id="logoutBtn" class="secondary-btn hidden" type="button">Log out</button></div>
-<p id="adminMessage" class="admin-note">Sign in to manage movies. Changes are saved to the shared Cloudflare database and appear to all visitors.</p>
-<section id="loginPanel" class="admin-form login-form"><label class="wide">Admin password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter admin password" required></label><div class="wide"><button id="loginBtn" class="primary-btn" type="button">Sign in</button></div></section>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0e">
+<title>NEXORA Admin Studio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="nex-admin">
+
+<header class="admin-topbar">
+  <a class="brand" href="index.html">NEXORA<span>+</span></a>
+  <div class="admin-top-right">
+    <span class="admin-live"><i></i> ADMIN STUDIO</span>
+    <a class="admin-site-link" href="index.html">View website ↗</a>
+    <button id="logoutBtn" class="admin-logout hidden" type="button">Log out</button>
+  </div>
+</header>
+
+<main class="admin-shell">
+
+<section class="admin-welcome">
+  <div>
+    <p class="eyebrow">CONTENT CONTROL CENTER</p>
+    <h1>Admin <em>Studio.</em></h1>
+    <p>Manage your movie library and channel settings.</p>
+  </div>
+  <div class="admin-welcome-mark">N<span>+</span></div>
+</section>
+
+<p id="adminMessage" class="admin-note">
+Sign in to manage your NEXORA movie library.
+</p>
+
+<section id="loginPanel" class="admin-login-wrap">
+  <div class="admin-login-card">
+    <div class="admin-login-icon">N<span>+</span></div>
+    <p class="eyebrow">SECURE ACCESS</p>
+    <h2>Welcome back.</h2>
+    <p class="admin-login-copy">Sign in to open your content dashboard.</p>
+
+    <label>Admin password
+      <input id="adminPassword" type="password"
+      autocomplete="current-password"
+      placeholder="Enter admin password" required>
+    </label>
+
+    <button id="loginBtn" class="primary-btn admin-full-btn" type="button">
+      Sign in to dashboard ↗
+    </button>
+  </div>
+</section>
+
 <section id="adminPanel" class="hidden">
-<form id="movieForm" class="admin-form"><input type="hidden" id="movieId"><label>Movie title *<input id="title" required placeholder="e.g. My Movie"></label><label>Release year<input id="year" type="number" min="1900" max="2100" value="2026"></label><label>Languages (comma separated)
-<input id="language" type="text" placeholder="Kannada, Hindi, Tamil" required>
-</label><label>Genre<input id="genre" placeholder="Action, Drama..."></label><label class="wide">Poster image URL *<input id="poster" type="url" placeholder="https://..." required></label><label class="wide">Movie description<textarea id="description" placeholder="Short synopsis..."></textarea></label><label class="wide">Authorized viewing / Telegram link *<input id="link" type="url" placeholder="https://t.me/..." required></label><div class="wide admin-actions"><button class="primary-btn" type="submit" id="saveBtn">Save movie</button><button class="secondary-btn" type="button" id="resetBtn">Clear form</button></div></form>
-<section class="admin-list"><h2>Published movies</h2><div id="adminRows"></div></section>
-<section class="admin-list"><h2>Telegram channel</h2><form id="configForm" class="admin-form"><label class="wide">Channel URL<input id="telegramUrl" type="url" placeholder="https://t.me/your_channel" required></label><div class="wide"><button class="primary-btn" type="submit">Save channel URL</button></div></form></section>
-</section></main><script src="admin.js"></script></body></html>
+
+<div class="admin-stats">
+  <article>
+    <span>LIBRARY</span>
+    <strong id="statMovies">—</strong>
+    <small>Published titles</small>
+  </article>
+  <article>
+    <span>STATUS</span>
+    <strong class="stat-online">ONLINE</strong>
+    <small>Cloud database</small>
+  </article>
+  <article>
+    <span>CHANNEL</span>
+    <strong id="statChannel">—</strong>
+    <small>Telegram setting</small>
+  </article>
+</div>
+
+<div class="admin-work-grid">
+
+<section class="admin-card admin-editor">
+  <div class="admin-card-head">
+    <div>
+      <p class="eyebrow">MOVIE MANAGEMENT</p>
+      <h2 id="editorHeading">Add a movie</h2>
+    </div>
+    <span class="admin-step">01 / CONTENT</span>
+  </div>
+
+  <form id="movieForm" class="admin-form">
+    <input type="hidden" id="movieId">
+
+    <label class="wide">Movie title *
+      <input id="title" required placeholder="Enter movie title">
+    </label>
+
+    <div class="admin-two">
+      <label>Release year
+        <input id="year" type="number" min="1900" max="2100" value="2026">
+      </label>
+      <label>Languages *
+        <input id="language" placeholder="Kannada, Hindi" required>
+      </label>
+    </div>
+
+    <label class="wide">Genre
+      <input id="genre" placeholder="Action, Drama, Thriller...">
+    </label>
+
+    <label class="wide">Poster image URL *
+      <input id="poster" type="url" placeholder="https://example.com/poster.jpg" required>
+    </label>
+
+    <div id="posterPreview" class="admin-poster-preview">
+      <span>POSTER PREVIEW</span>
+    </div>
+
+    <label class="wide">Movie description
+      <textarea id="description" placeholder="Write a short movie synopsis..."></textarea>
+    </label>
+
+    <label class="wide">Authorized viewing link *
+      <input id="link" type="url" placeholder="https://..." required>
+    </label>
+
+    <div class="wide admin-actions">
+      <button class="primary-btn" type="submit" id="saveBtn">Publish movie ↗</button>
+      <button class="secondary-btn" type="button" id="resetBtn">Clear form</button>
+    </div>
+  </form>
+</section>
+
+<aside class="admin-side-column">
+
+<section class="admin-card admin-library">
+  <div class="admin-card-head">
+    <div>
+      <p class="eyebrow">YOUR CONTENT</p>
+      <h2>Movie library</h2>
+    </div>
+    <span class="admin-count" id="libraryCount">0</span>
+  </div>
+  <div id="adminRows" class="admin-rows">
+    <p class="admin-empty">Your published movies will appear here.</p>
+  </div>
+</section>
+
+<section class="admin-card admin-channel">
+  <div class="admin-card-head">
+    <div>
+      <p class="eyebrow">COMMUNITY</p>
+      <h2>Telegram channel</h2>
+    </div>
+    <span class="admin-channel-icon">↗</span>
+  </div>
+
+  <p class="admin-help">
+    Update the channel link shown across the public NEXORA website.
+  </p>
+
+  <form id="configForm" class="admin-form">
+    <label class="wide">Channel URL
+      <input id="telegramUrl" type="url"
+      placeholder="https://t.me/your_channel" required>
+    </label>
+    <div class="wide">
+      <button class="secondary-btn admin-full-btn" type="submit">
+        Save channel settings
+      </button>
+    </div>
+  </form>
+</section>
+
+</aside>
+</div>
+</section>
+
+<footer class="admin-footer">
+  <span>NEXORA ADMIN STUDIO</span>
+  <a href="index.html">Back to public website ↗</a>
+</footer>
+
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>
