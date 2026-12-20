@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS movies (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
