@@ -5,383 +5,207 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090c">
-<meta name="description" content="NEXORA — Discover movies, explore stories and find authorized viewing links.">
-<title>NEXORA+ | Discover Movies</title>
+<meta name="description" content="NEXORA+ - Explore the latest Kannada, Hindi, Tamil, Telugu and Indian movies.">
+<title>NEXORA+ | Movie Collection</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 
 <style>
-/* HOMEPAGE ONLY — ADMIN IS NOT AFFECTED */
 body:not(.nex-admin) {
-  --bg:#08090c;
-  --panel:#111319;
-  --muted:#969ba8;
-  --text:#f5f5f2;
-  --accent:#c5ff59;
   background:#08090c;
   color:#f5f5f2;
 }
+
+/* HEADER */
 body:not(.nex-admin) .topbar {
-  height:76px;
-  padding:0 6%;
+  height:70px;
+  padding:0 5%;
   background:#090a0dee;
-  border-bottom:1px solid #ffffff12;
+  border-bottom:1px solid #25272d;
 }
 body:not(.nex-admin) .brand {
-  font-size:28px;
+  font-size:26px;
   font-weight:800;
-  letter-spacing:-1.5px;
 }
-body:not(.nex-admin) nav {gap:28px}
+body:not(.nex-admin) nav {
+  gap:25px;
+}
 body:not(.nex-admin) nav a {
   font-size:12px;
-  color:#c4c6cd;
 }
-body:not(.nex-admin) .telegram-link {
-  border:1px solid #454a43;
-  padding:11px 18px;
-  border-radius:30px;
-}
+
+/* COMPACT FEATURED MOVIES */
 body:not(.nex-admin) .hero {
+  display:block;
   max-width:1400px;
   min-height:auto;
-  padding:75px 6% 65px;
-  display:grid;
-  grid-template-columns:.85fr 1.15fr;
-  gap:45px;
-  align-items:center;
+  padding:35px 5% 45px;
   overflow:visible;
 }
-body:not(.nex-admin) .hero-copy {max-width:540px}
-body:not(.nex-admin) .eyebrow {
-  color:var(--accent);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:3px;
-}
-body:not(.nex-admin) .hero h1 {
-  font-size:clamp(55px,7vw,91px);
-  line-height:.99;
-  letter-spacing:-5px;
-  margin:22px 0;
-}
-body:not(.nex-admin) .hero h1 em {
-  font-family:'Playfair Display',Georgia,serif;
-  color:var(--accent);
-  font-weight:600;
-}
-body:not(.nex-admin) .hero-sub {
-  color:#a5a8b1;
-  font-size:15px;
-  line-height:1.9;
-  max-width:410px;
-  margin-bottom:30px;
-}
-body:not(.nex-admin) .primary-btn {
-  background:var(--accent);
-  color:#10120c;
-  border-radius:5px;
-  padding:16px 21px;
-  font-size:12px;
-  font-weight:800;
+body:not(.nex-admin) .hero-copy {
+  display:none;
 }
 body:not(.nex-admin) .hero-slider {
   width:100%;
-  padding:15px;
+  max-width:1100px;
+  margin:auto;
+  padding:14px;
   border:1px solid #30332d;
-  border-radius:17px;
+  border-radius:12px;
   background:#111318;
-  box-shadow:0 25px 75px #0008;
 }
 body:not(.nex-admin) .slider-heading {
-  margin:2px 3px 13px;
-  font-size:10px;
-  letter-spacing:3px;
-  font-weight:800;
-  color:#c5c8c0;
-}
-body:not(.nex-admin) .slider-heading span:last-child {
-  color:var(--accent);
+  margin:3px 3px 14px;
+  font-size:11px;
+  letter-spacing:2px;
 }
 body:not(.nex-admin) .slider-window {
+  aspect-ratio:16/8;
   min-height:0;
-  aspect-ratio:16/10;
-  border-radius:11px;
-  background:#191b20;
-  border:1px solid #ffffff15;
-}
-body:not(.nex-admin) .hero-slide {
-  background-size:cover;
-  background-position:center 25%;
-}
-body:not(.nex-admin) .hero-slide::before {
-  background:linear-gradient(0deg,rgba(0,0,0,.97),rgba(0,0,0,.5) 40%,transparent 100%);
-}
-body:not(.nex-admin) .hero-slide-overlay {
-  padding:30px;
-}
-body:not(.nex-admin) .hero-slide-overlay small {
-  color:var(--accent);
-  font-size:10px;
-  letter-spacing:3px;
-}
-body:not(.nex-admin) .hero-slide-overlay h2 {
-  font-size:clamp(25px,3vw,40px);
-  letter-spacing:-1px;
-}
-body:not(.nex-admin) .hero-slide-overlay span {
-  color:#e0e0df;
-}
-body:not(.nex-admin) .hero-view-btn {
-  background:var(--accent);
-  color:#111;
-  border:0;
-  border-radius:4px;
-  padding:12px 17px;
-  font-weight:800;
-}
-body:not(.nex-admin) .slider-controls > button {
-  background:#171a1e;
-  border-color:#454a43;
-}
-body:not(.nex-admin) .slider-dots .hero-dot.active {
-  background:var(--accent);
-}
-body:not(.nex-admin) .notice {
-  max-width:1250px;
-  margin:0 auto 80px;
-  padding:20px 25px;
-  background:#111419;
-  border:1px solid #292e2c;
   border-radius:8px;
 }
-body:not(.nex-admin) .notice a {color:var(--accent)}
+body:not(.nex-admin) .hero-slide {
+  background-position:center 25%;
+}
+body:not(.nex-admin) .hero-slide-overlay {
+  padding:28px;
+}
+body:not(.nex-admin) .hero-slide-overlay h2 {
+  font-size:clamp(24px,4vw,42px);
+}
+
+/* MOVIE COLLECTION */
 body:not(.nex-admin) .catalog {
   max-width:1400px;
-  padding:0 6% 100px;
+  padding:0 5% 80px;
 }
 body:not(.nex-admin) .section-head {
-  margin-bottom:30px;
+  margin-bottom:25px;
 }
 body:not(.nex-admin) .section-head h2 {
-  font-size:38px;
-  letter-spacing:-1.5px;
+  font-size:34px;
 }
 body:not(.nex-admin) .count {
-  color:var(--accent);
-}
-body:not(.nex-admin) .toolbar {
-  margin-bottom:30px;
-}
-body:not(.nex-admin) .search {
-  background:#12151a;
-  border:1px solid #30353a;
-  border-radius:7px;
-}
-body:not(.nex-admin) .search input {
-  color:white;
-}
-body:not(.nex-admin) .filter {
-  border-color:#343a3b;
-  color:#c0c3c8;
-  padding:10px 16px;
-}
-body:not(.nex-admin) .filter.active,
-body:not(.nex-admin) .filter:hover {
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#10120c;
+  color:#c5ff59;
 }
 body:not(.nex-admin) .movie-grid {
   grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:35px 20px;
-}
-body:not(.nex-admin) .movie-card {
-  transition:transform .25s;
-}
-body:not(.nex-admin) .movie-card:hover {
-  transform:translateY(-5px);
+  gap:30px 18px;
 }
 body:not(.nex-admin) .poster-wrap {
-  border-radius:8px;
+  border-radius:7px;
   background:#171a20;
-  box-shadow:0 10px 25px #0005;
-}
-body:not(.nex-admin) .poster-wrap img {
-  transition:transform .4s;
 }
 body:not(.nex-admin) .movie-card h3 {
-  color:#f5f5f2;
   font-size:14px;
-  margin-top:13px;
+  color:#fff;
 }
 body:not(.nex-admin) .movie-meta {
-  color:#9298a2;
-  line-height:1.7;
-}
-body:not(.nex-admin) .about {
-  padding:85px 20px;
-  background:linear-gradient(135deg,#11151a,#0b0d11);
-  border-block:1px solid #272d2d;
-}
-body:not(.nex-admin) .about h2 {
-  font-family:'Playfair Display',Georgia,serif;
-  font-size:48px;
-  line-height:1.15;
-}
-body:not(.nex-admin) .about h2 em {
-  color:var(--accent);
-}
-body:not(.nex-admin) footer {
-  padding:28px 6%;
-  background:#08090c;
-  border-top:1px solid #24282b;
-}
-body:not(.nex-admin) .modal-panel {
-  background:#14171c;
-  border:1px solid #343a3d;
-  border-radius:12px;
-}
-body:not(.nex-admin) .modal-info h2 {
-  color:white;
-}
-body:not(.nex-admin) .modal-info>p:not(.eyebrow):not(.fineprint) {
-  color:#b3b8c0;
-  line-height:1.8;
-}
-body:not(.nex-admin) .modal-close {
-  z-index:3;
-}
-body:not(.nex-admin) .fineprint {
-  color:#858b94;
+  color:#969ba8;
 }
 
+/* SEARCH */
+body:not(.nex-admin) .search {
+  background:#12151a;
+  border:1px solid #30353a;
+  border-radius:6px;
+}
+body:not(.nex-admin) .filter {
+  border-color:#343a3b;
+}
+body:not(.nex-admin) .filter.active {
+  background:#c5ff59;
+  color:#10120c;
+  border-color:#c5ff59;
+}
+
+/* ABOUT - COMPACT */
+body:not(.nex-admin) .about {
+  padding:35px 20px;
+  background:#101217;
+  border-block:1px solid #25272d;
+}
+body:not(.nex-admin) .about h2 {
+  font-size:30px;
+}
+body:not(.nex-admin) .about>p:last-child {
+  font-size:12px;
+}
+
+/* FOOTER */
+body:not(.nex-admin) footer {
+  padding:22px 5%;
+  background:#08090c;
+}
+
+/* MOBILE */
 @media(max-width:900px) {
-  body:not(.nex-admin) .hero {
-    grid-template-columns:1fr;
-    gap:35px;
-    padding-top:55px;
-  }
-  body:not(.nex-admin) .hero-copy {
-    max-width:650px;
-  }
-  body:not(.nex-admin) .hero h1 {
-    font-size:clamp(55px,10vw,78px);
-  }
   body:not(.nex-admin) .movie-grid {
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
 }
 @media(max-width:600px) {
   body:not(.nex-admin) .topbar {
-    height:65px;
-    padding:0 18px;
+    height:64px;
+    padding:0 14px;
+    gap:8px;
   }
   body:not(.nex-admin) .brand {
-    font-size:24px;
+    font-size:22px;
+    white-space:nowrap;
   }
   body:not(.nex-admin) nav {
-    gap:12px;
+    gap:10px;
   }
   body:not(.nex-admin) nav a {
     font-size:10px;
+    white-space:nowrap;
   }
   body:not(.nex-admin) .telegram-link {
-    padding:9px 11px;
+    padding:8px 9px;
   }
   body:not(.nex-admin) .hero {
-    padding:45px 18px 45px;
-    gap:28px;
-  }
-  body:not(.nex-admin) .hero h1 {
-    font-size:58px;
-    letter-spacing:-3.5px;
-    margin:17px 0;
-  }
-  body:not(.nex-admin) .hero-sub {
-    font-size:13px;
-    line-height:1.8;
+    padding:22px 14px 30px;
   }
   body:not(.nex-admin) .hero-slider {
-    padding:11px;
-    border-radius:13px;
+    padding:10px;
   }
   body:not(.nex-admin) .slider-window {
     aspect-ratio:4/5;
-    min-height:0;
   }
   body:not(.nex-admin) .hero-slide-overlay {
-    padding:20px;
+    padding:17px;
   }
   body:not(.nex-admin) .hero-slide-overlay h2 {
-    font-size:27px;
-  }
-  body:not(.nex-admin) .notice {
-    margin:0 18px 60px;
-    padding:16px;
-    font-size:11px;
+    font-size:24px;
   }
   body:not(.nex-admin) .catalog {
-    padding:0 18px 70px;
+    padding:0 14px 55px;
   }
   body:not(.nex-admin) .section-head h2 {
-    font-size:30px;
-  }
-  body:not(.nex-admin) .toolbar {
-    gap:13px;
-  }
-  body:not(.nex-admin) .search {
-    min-width:100%;
-    max-width:none;
-  }
-  body:not(.nex-admin) .filters {
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    width:100%;
-    padding-bottom:8px;
-  }
-  body:not(.nex-admin) .filter {
-    white-space:nowrap;
+    font-size:27px;
   }
   body:not(.nex-admin) .movie-grid {
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:25px 13px;
+    gap:23px 12px;
   }
   body:not(.nex-admin) .movie-card h3 {
-    font-size:13px;
-  }
-  body:not(.nex-admin) .movie-meta {
-    font-size:9px;
-  }
-  body:not(.nex-admin) .about {
-    padding:65px 20px;
-  }
-  body:not(.nex-admin) .about h2 {
-    font-size:38px;
+    font-size:12px;
   }
   body:not(.nex-admin) footer {
-    padding:23px 18px;
+    padding:20px 14px;
     gap:12px;
     flex-wrap:wrap;
-  }
-  body:not(.nex-admin) .modal-panel {
-    grid-template-columns:105px 1fr;
-    gap:13px;
-    padding:17px;
-  }
-  body:not(.nex-admin) .modal-info h2 {
-    font-size:20px;
-  }
-  body:not(.nex-admin) .modal-info>p:not(.eyebrow):not(.fineprint) {
-    font-size:11px;
   }
 }
 </style>
 </head>
 
 <body>
+
 <header class="topbar">
   <a class="brand" href="index.html">NEXORA<span>+</span></a>
   <nav>
@@ -392,24 +216,21 @@ body:not(.nex-admin) .fineprint {
 </header>
 
 <main>
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">THE WORLD OF CINEMA</p>
-    <h1>Discover.<br>Experience.<br><em>Remember.</em></h1>
-    <p class="hero-sub">Explore movies, discover new stories and find authorized viewing links — all in one place.</p>
-    <a class="primary-btn" href="#latest">EXPLORE MOVIES <span>↓</span></a>
-  </div>
 
+<!-- FEATURED MOVIES -->
+<section class="hero">
   <div class="hero-slider" id="heroSlider">
     <div class="slider-heading">
       <span>FEATURED MOVIES</span>
       <span id="sliderPosition">01 / 05</span>
     </div>
+
     <div class="slider-window">
       <div class="slider-track" id="sliderTrack">
-        <div class="slider-loading">Loading latest movies...</div>
+        <div class="slider-loading">Loading movies...</div>
       </div>
     </div>
+
     <div class="slider-controls">
       <button type="button" id="sliderPrev" aria-label="Previous movie">←</button>
       <div class="slider-dots" id="sliderDots"></div>
@@ -418,17 +239,13 @@ body:not(.nex-admin) .fineprint {
   </div>
 </section>
 
-<section class="notice">
-  <span class="notice-icon">✦</span>
-  <span>Stay connected. Get the latest movie updates on Telegram.</span>
-  <a id="telegramBanner" href="https://t.me/" target="_blank" rel="noopener">JOIN CHANNEL ↗</a>
-</section>
-
+<!-- MOVIE COLLECTION -->
 <section id="latest" class="catalog">
+
   <div class="section-head">
     <div>
-      <p class="eyebrow">CURATED FOR YOU</p>
-      <h2>Explore Movies</h2>
+      <p class="eyebrow">NEXORA COLLECTION</p>
+      <h2>All Movies</h2>
     </div>
     <span id="movieCount" class="count">0 TITLES</span>
   </div>
@@ -436,8 +253,9 @@ body:not(.nex-admin) .fineprint {
   <div class="toolbar">
     <label class="search">
       <span>⌕</span>
-      <input id="searchInput" type="search" placeholder="Search movies, language, genre...">
+      <input id="searchInput" type="search" placeholder="Search movie name, language...">
     </label>
+
     <div id="filters" class="filters">
       <button class="filter active" data-filter="All">All</button>
       <button class="filter" data-filter="Kannada">Kannada</button>
@@ -449,14 +267,17 @@ body:not(.nex-admin) .fineprint {
   </div>
 
   <div id="movieGrid" class="movie-grid" aria-live="polite"></div>
-  <p id="emptyState" class="empty hidden">No titles found. Try another search.</p>
+  <p id="emptyState" class="empty hidden">No movies found. Try another search.</p>
+
 </section>
 
+<!-- ABOUT -->
 <section id="about" class="about">
-  <p class="eyebrow">ABOUT NEXORA</p>
-  <h2>More than movies.<br><em>Stories that stay.</em></h2>
-  <p>NEXORA is a movie discovery website. Viewing and download links are provided only for content that NEXORA or its publishers are authorized to distribute.</p>
+  <p class="eyebrow">ABOUT NEXORA+</p>
+  <h2>Your Movie Collection</h2>
+  <p>Explore movies across Indian languages in one place. Viewing links are provided only for content authorized for distribution.</p>
 </section>
+
 </main>
 
 <footer>
@@ -465,21 +286,25 @@ body:not(.nex-admin) .fineprint {
   <a href="admin.html">Admin</a>
 </footer>
 
+<!-- MOVIE DETAILS -->
 <div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" data-close="true"></div>
+
   <article class="modal-panel">
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
     <img id="modalPoster" alt="Movie poster">
+
     <div class="modal-info">
       <p id="modalMeta" class="eyebrow"></p>
       <h2 id="modalTitle"></h2>
       <p id="modalDescription"></p>
       <a id="watchLink" class="primary-btn" href="#" target="_blank" rel="noopener">Open authorized link ↗</a>
-      <p class="fineprint">Only access content you are authorized to view or download.</p>
+      <p class="fineprint">Access only content you are authorized to view or download.</p>
     </div>
   </article>
 </div>
 
 <script src="app.js"></script>
+
 </body>
 </html>
