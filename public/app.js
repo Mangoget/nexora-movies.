@@ -1,4 +1,3 @@
-
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;',
   '"': '&quot;', "'": '&#39;'
@@ -71,7 +70,7 @@ if (document.getElementById('movieGrid')) {
             ? `<img loading="lazy"
                 src="${esc(m.poster)}"
                 alt="${esc(m.title)} poster"
-                onerror="this.outerHTML='<div class=\\'poster-placeholder\\'>POSTER UNAVAILABLE</div>'">`
+                onerror="this.outerHTML='<div class=\\\\'poster-placeholder\\\\'>POSTER UNAVAILABLE</div>'">`
             : '<div class="poster-placeholder">NEXORA</div>'}
         </div>
         <h3>${esc(m.title)}</h3>
