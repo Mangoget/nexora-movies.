@@ -1,20 +1,20 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090c">
-<meta name="description" content="NEXORA+ - Explore the latest Kannada, Hindi, Tamil, Telugu and Indian movies.">
+<meta name="description" content="NEXORA+ - Explore Kannada, Hindi, Tamil, Telugu and Indian movies.">
 <title>NEXORA+ | Movie Collection</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-
 </head>
-<body>
 
+<body>
 <header class="topbar">
   <a class="brand" href="index.html">NEXORA<span>+</span></a>
   <nav>
@@ -25,80 +25,85 @@
 </header>
 
 <main>
-
-<section class="hero">
-  <div class="hero-slider" id="heroSlider">
-    <div class="slider-heading">
-      <span>FEATURED MOVIES</span>
-      <span id="sliderPosition">01 / 05</span>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">YOUR ENTERTAINMENT DESTINATION</p>
+      <h1>Stories<br>Beyond <em>Limits.</em></h1>
+      <p class="hero-sub">Discover movies from across Indian languages, all in one curated collection.</p>
+      <a class="primary-btn" href="#latest">EXPLORE COLLECTION <span>↗</span></a>
     </div>
 
-    <div class="slider-window">
-      <div class="slider-track" id="sliderTrack">
-        <div class="slider-loading">Loading movies...</div>
+    <div class="hero-slider" id="heroSlider">
+      <div class="slider-heading">
+        <span>✦ &nbsp; FEATURED MOVIES</span>
+        <span id="sliderPosition">01 / 05</span>
+      </div>
+      <div class="slider-window">
+        <div class="slider-track" id="sliderTrack">
+          <div class="slider-loading">Loading movies...</div>
+        </div>
+      </div>
+      <div class="slider-controls">
+        <button type="button" id="sliderPrev" aria-label="Previous movie">←</button>
+        <div class="slider-dots" id="sliderDots"></div>
+        <button type="button" id="sliderNext" aria-label="Next movie">→</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="notice">
+    <span class="notice-icon">✦</span>
+    <span>Discover your next favourite movie in the NEXORA collection.</span>
+    <a href="#latest">BROWSE NOW ↗</a>
+  </section>
+
+  <section id="latest" class="catalog">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">HANDPICKED FOR YOU</p>
+        <h2>Explore <em>Movies.</em></h2>
+      </div>
+      <span id="movieCount" class="count">0 TITLES</span>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">
+        <span>⌕</span>
+        <input id="searchInput" type="search" placeholder="Search movie name, language..." aria-label="Search movies">
+      </label>
+
+      <div id="filters" class="filters">
+        <button class="filter active" data-filter="All">All</button>
+        <button class="filter" data-filter="Kannada">Kannada</button>
+        <button class="filter" data-filter="Hindi">Hindi</button>
+        <button class="filter" data-filter="Tamil">Tamil</button>
+        <button class="filter" data-filter="Telugu">Telugu</button>
+        <button class="filter" data-filter="Other">Other</button>
       </div>
     </div>
 
-    <div class="slider-controls">
-      <button type="button" id="sliderPrev" aria-label="Previous movie">←</button>
-      <div class="slider-dots" id="sliderDots"></div>
-      <button type="button" id="sliderNext" aria-label="Next movie">→</button>
-    </div>
-  </div>
-</section>
+    <div id="movieGrid" class="movie-grid" aria-live="polite"></div>
+    <p id="emptyState" class="empty hidden">No movies found. Try another search.</p>
+  </section>
 
-<section id="latest" class="catalog">
-
-  <div class="section-head">
-    <div>
-      <p class="eyebrow">NEXORA COLLECTION</p>
-      <h2>All Movies</h2>
-    </div>
-    <span id="movieCount" class="count">0 TITLES</span>
-  </div>
-
-  <div class="toolbar">
-    <label class="search">
-      <span>⌕</span>
-      <input id="searchInput" type="search" placeholder="Search movie name, language...">
-    </label>
-
-    <div id="filters" class="filters">
-      <button class="filter active" data-filter="All">All</button>
-      <button class="filter" data-filter="Kannada">Kannada</button>
-      <button class="filter" data-filter="Hindi">Hindi</button>
-      <button class="filter" data-filter="Tamil">Tamil</button>
-      <button class="filter" data-filter="Telugu">Telugu</button>
-      <button class="filter" data-filter="Other">Other</button>
-    </div>
-  </div>
-
-  <div id="movieGrid" class="movie-grid" aria-live="polite"></div>
-  <p id="emptyState" class="empty hidden">No movies found. Try another search.</p>
-
-</section>
-
-<section id="about" class="about">
-  <p class="eyebrow">ABOUT NEXORA+</p>
-  <h2>Your Movie Collection</h2>
-  <p>Explore movies across Indian languages in one place. Viewing links are provided only for content authorized for distribution.</p>
-</section>
-
+  <section id="about" class="about">
+    <p class="eyebrow">THE NEXORA EXPERIENCE</p>
+    <h2>Every story deserves<br><em>a screen.</em></h2>
+    <p>Explore movies across Indian languages in one place. Viewing links are provided only for content authorized for distribution.</p>
+  </section>
 </main>
 
 <footer>
   <a class="brand" href="index.html">NEXORA<span>+</span></a>
   <span>© <span id="year"></span> NEXORA. All rights reserved.</span>
-  <a href="admin.html">Admin</a>
+  <a href="admin.html">Admin ↗</a>
 </footer>
 
 <div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" data-close="true"></div>
-
   <article class="modal-panel">
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
     <img id="modalPoster" alt="Movie poster">
-
     <div class="modal-info">
       <p id="modalMeta" class="eyebrow"></p>
       <h2 id="modalTitle"></h2>
@@ -110,6 +115,5 @@
 </div>
 
 <script src="app.js"></script>
-
 </body>
 </html>
