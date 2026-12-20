@@ -1,3 +1,4 @@
+
 -- NEXORA Telegram file sharing tables
 
 CREATE TABLE IF NOT EXISTS telegram_pending_files (
