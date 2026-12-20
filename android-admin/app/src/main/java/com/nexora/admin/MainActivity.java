@@ -3,15 +3,13 @@ package com.nexora.admin;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Build;
 import android.webkit.*;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.Window;
 import android.graphics.Color;
-import android.view.WindowInsets;
+import android.view.Window;
 
 public class MainActivity extends Activity {
 
@@ -21,55 +19,27 @@ public class MainActivity extends Activity {
             "nexora-movies.nexoraflix.workers.dev";
 
     @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
         Window window = getWindow();
 
+        // Keep Android system bars outside the WebView.
         window.setStatusBarColor(Color.rgb(11, 11, 13));
         window.setNavigationBarColor(Color.rgb(11, 11, 13));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
             window.setNavigationBarContrastEnforced(false);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-
-            window.setDecorFitsSystemWindows(false);
-
+        // Normal non-edge-to-edge layout.
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(true);
         }
 
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(11, 11, 13));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-
-            web.setOnApplyWindowInsetsListener(
-                new View.OnApplyWindowInsetsListener() {
-
-                    @Override
-                    public WindowInsets onApplyWindowInsets(
-                            View view, WindowInsets insets) {
-
-                        android.graphics.Insets bars =
-                                insets.getInsets(
-                                    WindowInsets.Type.systemBars()
-                                    | WindowInsets.Type.displayCutout()
-                                );
-
-                        view.setPadding(
-                                bars.left,
-                                bars.top,
-                                bars.right,
-                                bars.bottom
-                        );
-
-                        return insets;
-                    }
-                }
-            );
-        }
 
         setContentView(web);
 
@@ -77,17 +47,19 @@ public class MainActivity extends Activity {
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(web, false);
 
-        WebSettings s = web.getSettings();
+        WebSettings settings = web.getSettings();
 
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setDatabaseEnabled(true);
-        s.setTextZoom(100);
-        s.setUseWideViewPort(true);
-        s.setLoadWithOverviewMode(false);
-        s.setSupportZoom(false);
-        s.setBuiltInZoomControls(false);
-        s.setDisplayZoomControls(false);
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+
+        settings.setTextZoom(100);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(false);
+
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
 
         web.setWebChromeClient(new WebChromeClient());
 
@@ -95,18 +67,24 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(
-                    WebView v, WebResourceRequest r) {
+                    WebView view,
+                    WebResourceRequest request) {
 
-                Uri u = r.getUrl();
+                Uri uri = request.getUrl();
 
-                if ("https".equals(u.getScheme())
-                        && HOST.equals(u.getHost())) {
+                if ("https".equals(uri.getScheme())
+                        && HOST.equals(uri.getHost())) {
                     return false;
                 }
 
-                startActivity(
-                    new Intent(Intent.ACTION_VIEW, u)
-                );
+                try {
+                    Intent intent = new Intent(
+                            Intent.ACTION_VIEW, uri
+                    );
+                    startActivity(intent);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
 
                 return true;
             }
