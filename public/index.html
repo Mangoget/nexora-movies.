@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,197 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 
-<style>
-body:not(.nex-admin) {
-  background:#08090c;
-  color:#f5f5f2;
-}
-
-/* HEADER */
-body:not(.nex-admin) .topbar {
-  height:70px;
-  padding:0 5%;
-  background:#090a0dee;
-  border-bottom:1px solid #25272d;
-}
-body:not(.nex-admin) .brand {
-  font-size:26px;
-  font-weight:800;
-}
-body:not(.nex-admin) nav {
-  gap:25px;
-}
-body:not(.nex-admin) nav a {
-  font-size:12px;
-}
-
-/* COMPACT FEATURED MOVIES */
-body:not(.nex-admin) .hero {
-  display:block;
-  max-width:1400px;
-  min-height:auto;
-  padding:35px 5% 45px;
-  overflow:visible;
-}
-body:not(.nex-admin) .hero-copy {
-  display:none;
-}
-body:not(.nex-admin) .hero-slider {
-  width:100%;
-  max-width:1100px;
-  margin:auto;
-  padding:14px;
-  border:1px solid #30332d;
-  border-radius:12px;
-  background:#111318;
-}
-body:not(.nex-admin) .slider-heading {
-  margin:3px 3px 14px;
-  font-size:11px;
-  letter-spacing:2px;
-}
-body:not(.nex-admin) .slider-window {
-  aspect-ratio:16/8;
-  min-height:0;
-  border-radius:8px;
-}
-body:not(.nex-admin) .hero-slide {
-  background-position:center 25%;
-}
-body:not(.nex-admin) .hero-slide-overlay {
-  padding:28px;
-}
-body:not(.nex-admin) .hero-slide-overlay h2 {
-  font-size:clamp(24px,4vw,42px);
-}
-
-/* MOVIE COLLECTION */
-body:not(.nex-admin) .catalog {
-  max-width:1400px;
-  padding:0 5% 80px;
-}
-body:not(.nex-admin) .section-head {
-  margin-bottom:25px;
-}
-body:not(.nex-admin) .section-head h2 {
-  font-size:34px;
-}
-body:not(.nex-admin) .count {
-  color:#c5ff59;
-}
-body:not(.nex-admin) .movie-grid {
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:30px 18px;
-}
-body:not(.nex-admin) .poster-wrap {
-  border-radius:7px;
-  background:#171a20;
-}
-body:not(.nex-admin) .movie-card h3 {
-  font-size:14px;
-  color:#fff;
-}
-body:not(.nex-admin) .movie-meta {
-  color:#969ba8;
-}
-
-/* SEARCH */
-body:not(.nex-admin) .search {
-  background:#12151a;
-  border:1px solid #30353a;
-  border-radius:6px;
-}
-body:not(.nex-admin) .filter {
-  border-color:#343a3b;
-}
-body:not(.nex-admin) .filter.active {
-  background:#c5ff59;
-  color:#10120c;
-  border-color:#c5ff59;
-}
-
-/* ABOUT - COMPACT */
-body:not(.nex-admin) .about {
-  padding:35px 20px;
-  background:#101217;
-  border-block:1px solid #25272d;
-}
-body:not(.nex-admin) .about h2 {
-  font-size:30px;
-}
-body:not(.nex-admin) .about>p:last-child {
-  font-size:12px;
-}
-
-/* FOOTER */
-body:not(.nex-admin) footer {
-  padding:22px 5%;
-  background:#08090c;
-}
-
-/* MOBILE */
-@media(max-width:900px) {
-  body:not(.nex-admin) .movie-grid {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-}
-@media(max-width:600px) {
-  body:not(.nex-admin) .topbar {
-    height:64px;
-    padding:0 14px;
-    gap:8px;
-  }
-  body:not(.nex-admin) .brand {
-    font-size:22px;
-    white-space:nowrap;
-  }
-  body:not(.nex-admin) nav {
-    gap:10px;
-  }
-  body:not(.nex-admin) nav a {
-    font-size:10px;
-    white-space:nowrap;
-  }
-  body:not(.nex-admin) .telegram-link {
-    padding:8px 9px;
-  }
-  body:not(.nex-admin) .hero {
-    padding:22px 14px 30px;
-  }
-  body:not(.nex-admin) .hero-slider {
-    padding:10px;
-  }
-  body:not(.nex-admin) .slider-window {
-    aspect-ratio:4/5;
-  }
-  body:not(.nex-admin) .hero-slide-overlay {
-    padding:17px;
-  }
-  body:not(.nex-admin) .hero-slide-overlay h2 {
-    font-size:24px;
-  }
-  body:not(.nex-admin) .catalog {
-    padding:0 14px 55px;
-  }
-  body:not(.nex-admin) .section-head h2 {
-    font-size:27px;
-  }
-  body:not(.nex-admin) .movie-grid {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:23px 12px;
-  }
-  body:not(.nex-admin) .movie-card h3 {
-    font-size:12px;
-  }
-  body:not(.nex-admin) footer {
-    padding:20px 14px;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-}
-</style>
 </head>
-
 <body>
 
 <header class="topbar">
@@ -217,7 +26,6 @@ body:not(.nex-admin) footer {
 
 <main>
 
-<!-- FEATURED MOVIES -->
 <section class="hero">
   <div class="hero-slider" id="heroSlider">
     <div class="slider-heading">
@@ -239,7 +47,6 @@ body:not(.nex-admin) footer {
   </div>
 </section>
 
-<!-- MOVIE COLLECTION -->
 <section id="latest" class="catalog">
 
   <div class="section-head">
@@ -271,7 +78,6 @@ body:not(.nex-admin) footer {
 
 </section>
 
-<!-- ABOUT -->
 <section id="about" class="about">
   <p class="eyebrow">ABOUT NEXORA+</p>
   <h2>Your Movie Collection</h2>
@@ -286,7 +92,6 @@ body:not(.nex-admin) footer {
   <a href="admin.html">Admin</a>
 </footer>
 
-<!-- MOVIE DETAILS -->
 <div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" data-close="true"></div>
 
