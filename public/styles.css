@@ -1201,3 +1201,77 @@ footer {
   max-width: 90%;
   font-size: clamp(24px, 3vw, 39px);
   line
+
+  
+/* NEXORA FEATURED SLIDER - MOBILE WIDTH FIX */
+body:not(.nex-admin) .hero {
+  display: block !important;
+  width: 100%;
+  max-width: 1400px;
+  min-height: auto;
+  padding: 35px 5% 45px;
+  box-sizing: border-box;
+}
+
+body:not(.nex-admin) .hero-slider {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+body:not(.nex-admin) .slider-window {
+  width: 100%;
+  min-width: 0;
+}
+
+body:not(.nex-admin) .slider-controls {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+body:not(.nex-admin) .slider-controls > button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+}
+
+body:not(.nex-admin) .slider-dots {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+@media (max-width: 600px) {
+  body:not(.nex-admin) .hero {
+    padding: 22px 14px 30px;
+  }
+
+  body:not(.nex-admin) .hero-slider {
+    width: 100%;
+    max-width: none;
+    padding: 10px;
+  }
+
+  body:not(.nex-admin) .slider-window {
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+    max-height: 520px;
+  }
+
+  body:not(.nex-admin) .hero-slide-overlay {
+    padding: 17px;
+  }
+
+  body:not(.nex-admin) .hero-slide-overlay h2 {
+    font-size: 24px;
+  }
+}
+  
