@@ -131,10 +131,41 @@
   .hero-slider { margin-top:0; }
   .slider-window { aspect-ratio: 4 / 5; min-height:0; max-height:520px; }
 }
-@media(max-width:600px) {
-  .hero-slider { padding:11px; border-radius:13px; }
-  .slider-window { aspect-ratio:4 / 5; }
-  .hero-slide-overlay { padding:20px; }
-  .hero-slide-overlay h2 { font-size:27px; }
-  .slider-controls > button { width:33px; height:33px; flex-basis:33px; }
+/* NEXORA MOBILE HEADER ALIGNMENT FIX */
+@media (max-width: 600px) {
+  .topbar {
+    height: 64px;
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .brand {
+    font-size: 21px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .topbar nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .topbar nav a {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .topbar nav .telegram-link {
+    padding: 7px 9px;
+  }
+
+  footer {
+    padding: 22px 14px;
+    gap: 14px;
+    justify-content: center;
+  }
 }
