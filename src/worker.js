@@ -1,38 +1,591 @@
 
-const COOKIE="nexora_admin", SESSION_SECONDS=28800;
-const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
-const enc=s=>new TextEncoder().encode(s);
-function b64url(b){let s="";for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function un64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-async function mac(v,s){const k=await crypto.subtle.importKey("raw",enc(s),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,enc(v)))}
-async function makeSession(s){const p=b64url(enc(JSON.stringify({exp:Math.floor(Date.now()/1000)+SESSION_SECONDS})));return p+"."+b64url(await mac(p,s))}
-async function validSession(r,s){const c=r.headers.get("Cookie")||"",t=c.split(";").map(x=>x.trim()).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);if(!t||!s)return false;const a=t.split(".");if(a.length!==2)return false;try{const x=await mac(a[0],s),y=un64(a[1]);if(x.length!==y.length)return false;let d=0;for(let i=0;i<x.length;i++)d|=x[i]^y[i];return d===0&&JSON.parse(new TextDecoder().decode(un64(a[0]))).exp>Math.floor(Date.now()/1000)}catch{return false}}
-const cookie=(v,n=SESSION_SECONDS)=>`${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${n}`;
-const sameOrigin=r=>!r.headers.get("Origin")||r.headers.get("Origin")===new URL(r.url).origin;
-async function body(r){try{return await r.json()}catch{return null}}
-function cleanMovie(m){const o={};for(const k of ["title","year","language","genre","poster","description","link"])o[k]=String(m?.[k]??"").trim();if(!o.title||!o.poster||!o.link)throw Error("Title, poster URL and authorized viewing link are required.");for(const k of ["poster","link"]){let u;try{u=new URL(o[k])}catch{throw Error("Poster and viewing links must be valid URLs.")}if(!["https:","http:"].includes(u.protocol))throw Error("Only HTTP or HTTPS links are accepted.")}o.year||=String(new Date().getFullYear());o.language||="Other";return o}
-async function tg(e,m,p={}){if(!e.TELEGRAM_BOT_TOKEN)throw Error("TELEGRAM_BOT_TOKEN secret missing");const r=await fetch(`https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/${m}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.description||"Telegram API error");return d.result}
-const msg=(e,c,t)=>tg(e,"sendMessage",{chat_id:c,text:t,disable_web_page_preview:true});
-const clean=s=>String(s||"").replace(/[<>&]/g,"").slice(0,180);
-const code=()=>crypto.randomUUID().replace(/-/g,"").slice(0,24);
-async function state(e,u,c,s,d={}){await e.DB.prepare("INSERT INTO telegram_user_state(user_id,chat_id,state,data_json,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET chat_id=excluded.chat_id,state=excluded.state,data_json=excluded.data_json,updated_at=CURRENT_TIMESTAMP").bind(String(u),String(c),s,JSON.stringify(d)).run()}
-async function getState(e,u){return e.DB.prepare("SELECT state,data_json FROM telegram_user_state WHERE user_id=?").bind(String(u)).first()}
-async function clearState(e,u){await e.DB.prepare("DELETE FROM telegram_user_state WHERE user_id=?").bind(String(u)).run()}
-function fileOf(m){if(m.document)return [m.document,"document",m.document.file_name||"document"];if(m.video)return [m.video,"video",m.video.file_name||"video"];if(m.audio)return [m.audio,"audio",m.audio.file_name||"audio"];if(m.animation)return [m.animation,"animation",m.animation.file_name||"animation"];if(m.photo?.length)return [m.photo.at(-1),"photo",`photo_${m.message_id}.jpg`];return null}
-async function listPending(e,c,u){const r=await e.DB.prepare("SELECT id,file_name,file_size,media_type FROM telegram_pending_files WHERE owner_user_id=? AND group_id IS NULL ORDER BY created_at,id").bind(String(u)).all(),a=r.results||[];if(!a.length)return msg(e,c,"Pending files illa. First files upload madi.");return msg(e,c,"Select files for this movie:\n\n"+a.map((f,i)=>`${i+1}. ${clean(f.file_name)} (${f.media_type})`).join("\n")+"\n\nNumbers comma-separated kalisi. Example: 1,2,4\nCancel: /cancel")}
-async function createGroup(e,m,title){const u=String(m.from.id),c=String(m.chat.id),r=await e.DB.prepare("SELECT * FROM telegram_pending_files WHERE owner_user_id=? AND group_id IS NULL ORDER BY created_at,id").bind(u).all(),files=r.results||[];const ix=[...new Set(title.split(",").map(x=>Number(x.trim())-1))];if(!ix.length||ix.some(i=>!Number.isInteger(i)||i<0||i>=files.length))return msg(e,c,"Invalid numbers. List nalli iruva numbers comma-separated kalisi, e.g. 1,2.");const chosen=ix.map(i=>files[i]),gid=crypto.randomUUID(),sc=code();await e.DB.prepare("INSERT INTO telegram_groups(id,share_code,owner_chat_id,owner_user_id,title,status) VALUES(?,?,?,?,?,'active')").bind(gid,sc,c,u,m._movieTitle).run();for(let i=0;i<chosen.length;i++){const f=chosen[i];await e.DB.prepare("INSERT INTO telegram_group_files(id,group_id,file_id,file_unique_id,file_name,mime_type,file_size,media_type,position) VALUES(?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),gid,f.file_id,f.file_unique_id,f.file_name,f.mime_type,f.file_size,f.media_type,i).run();await e.DB.prepare("UPDATE telegram_pending_files SET group_id=? WHERE id=?").bind(gid,f.id).run()}await clearState(e,u);const me=await tg(e,"getMe",{});return msg(e,c,`Share link created!\nMovie: ${clean(m._movieTitle)}\nFiles: ${chosen.length}\n\nhttps://t.me/${me.username}?start=${sc}`)}
-async function sendGroup(e,c,sc){const g=await e.DB.prepare("SELECT id,title,status FROM telegram_groups WHERE share_code=?").bind(sc).first();if(!g||g.status!=="active")return msg(e,c,"Invalid or unavailable share link.");const r=await e.DB.prepare("SELECT file_id,file_name,media_type FROM telegram_group_files WHERE group_id=? ORDER BY position").bind(g.id).all(),fs=r.results||[];if(!fs.length)return msg(e,c,"No files in this link.");await msg(e,c,`Sending ${fs.length} file(s): ${clean(g.title)}`);for(const f of fs){const method={video:"sendVideo",photo:"sendPhoto",audio:"sendAudio",animation:"sendAnimation"}[f.media_type]||"sendDocument",field={sendVideo:"video",sendPhoto:"photo",sendAudio:"audio",sendAnimation:"animation"}[method]||"document";try{await tg(e,method,{chat_id:c,[field]:f.file_id,caption:clean(f.file_name)})}catch(err){await msg(e,c,`Failed: ${clean(f.file_name)} — ${clean(err.message)}`)}}await msg(e,c,"File sending finished.")}
-async function telegramUpdate(u,e){const m=u.message;if(!m?.chat?.id||!m.from?.id)return;const c=String(m.chat.id),id=String(m.from.id);if(m.chat.type!=="private")return msg(e,c,"Please use this bot in private chat.");const t=String(m.text||"").trim();if(t.startsWith("/start")){const p=t.split(/\s+/)[1];return p?sendGroup(e,c,p):msg(e,c,"NEXORA Bot\nUpload files, then /genlink.\nCommands: /genlink /movies /search /help /cancel")}
-const f=fileOf(m);if(f){const [x,mt,n]=f;await e.DB.prepare("INSERT INTO telegram_pending_files(id,owner_chat_id,owner_user_id,file_id,file_unique_id,file_name,mime_type,file_size,media_type,message_id) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),c,id,x.file_id,x.file_unique_id||"",n,x.mime_type||"",Number(x.file_size||0),mt,Number(m.message_id||0)).run();return msg(e,c,`Received: ${clean(n)}\nUpload more or type /genlink.`)}
-if(t==="/cancel"){await clearState(e,id);return msg(e,c,"Cancelled.")}
-if(t==="/help"||t==="/settings")return msg(e,c,"Upload files one by one. /genlink → movie title → choose file numbers (1,2,3). Share link will send files individually. Commands: /movies /search /cancel.");
-if(t==="/genlink"){await state(e,id,c,"title",{});return msg(e,c,"Enter movie title for this group.")}
-if(t==="/movies"){const r=await e.DB.prepare("SELECT title,share_code FROM telegram_groups WHERE owner_user_id=? ORDER BY created_at DESC LIMIT 25").bind(id).all(),me=await tg(e,"getMe",{}),a=r.results||[];return msg(e,c,a.length?a.map(g=>`${clean(g.title)}\nhttps://t.me/${me.username}?start=${g.share_code}`).join("\n\n"):"No groups yet.")}
-if(t.startsWith("/search")){const q=t.replace(/^\/search(@\w+)?/,"").trim();if(!q)return msg(e,c,"Use: /search movie name");const r=await e.DB.prepare("SELECT title,share_code FROM telegram_groups WHERE owner_user_id=? AND title LIKE ? ORDER BY created_at DESC LIMIT 20").bind(id,`%${q}%`).all(),me=await tg(e,"getMe",{}),a=r.results||[];return msg(e,c,a.length?a.map(g=>`${clean(g.title)}\nhttps://t.me/${me.username}?start=${g.share_code}`).join("\n\n"):"No matching groups.")}
-const s=await getState(e,id);if(s){let d={};try{d=JSON.parse(s.data_json||"{}")}catch{}if(s.state==="title"){if(!t)return msg(e,c,"Please enter movie title.");await state(e,id,c,"select",{title:t.slice(0,180)});return listPending(e,c,id)}if(s.state==="select"){m._movieTitle=d.title;return createGroup(e,m,t)}}if(t)return msg(e,c,"Unknown command. Type /help")}
-async function handleApi(r,e,u){const p=u.pathname,m=r.method;if(p==="/api/session"&&m==="GET")return json({authenticated:await validSession(r,e.SESSION_SECRET)});if(p==="/api/login"&&m==="POST"){if(!sameOrigin(r))return json({error:"Invalid request origin."},403);const d=await body(r);if(!e.ADMIN_PASSWORD||!e.SESSION_SECRET)return json({error:"Admin secrets are not configured."},503);const a=new Uint8Array(await crypto.subtle.digest("SHA-256",enc(String(d?.password||"")))),b=new Uint8Array(await crypto.subtle.digest("SHA-256",enc(e.ADMIN_PASSWORD)));let x=0;for(let i=0;i<a.length;i++)x|=a[i]^b[i];if(x)return json({error:"Incorrect password."},401);return json({ok:true},200,{"Set-Cookie":cookie(await makeSession(e.SESSION_SECRET))})}if(p==="/api/logout"&&m==="POST")return json({ok:true},200,{"Set-Cookie":cookie("",0)});if(p==="/api/movies"&&m==="GET"){const {results}=await e.DB.prepare("SELECT id,title,year,language,genre,poster,description,link FROM movies ORDER BY created_at DESC").all();return json({movies:results||[]})}if(p==="/api/config"&&m==="GET"){const row=await e.DB.prepare("SELECT value FROM settings WHERE key='telegram'").first();return json({telegram:row?.value||"https://t.me/"})}if(!await validSession(r,e.SESSION_SECRET))return json({error:"Please sign in again."},401);if(!sameOrigin(r))return json({error:"Invalid request origin."},403);
-if(p==="/api/telegram/set-webhook"&&(m==="POST"||m==="GET")){if(!e.TELEGRAM_BOT_TOKEN||!e.SESSION_SECRET)return json({error:"Bot token or session secret missing."},503);const w=new URL("/telegram/webhook",u.origin).href;await tg(e,"setWebhook",{url:w,secret_token:e.SESSION_SECRET,allowed_updates:["message"]});return json({ok:true,webhook:w})}
-if(p==="/api/movies"&&m==="POST"){const d=await body(r);let v;try{v=cleanMovie(d)}catch(x){return json({error:x.message},400)}const id=crypto.randomUUID();await e.DB.prepare("INSERT INTO movies(id,title,year,language,genre,poster,description,link) VALUES(?,?,?,?,?,?,?,?)").bind(id,v.title,v.year,v.language,v.genre,v.poster,v.description,v.link).run();return json({ok:true,id},201)}
-const mm=p.match(/^\/api\/movies\/([a-f0-9-]+)$/i);if(mm&&m==="PUT"){const d=await body(r);let v;try{v=cleanMovie(d)}catch(x){return json({error:x.message},400)}const z=await e.DB.prepare("UPDATE movies SET title=?,year=?,language=?,genre=?,poster=?,description=?,link=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(v.title,v.year,v.language,v.genre,v.poster,v.description,v.link,mm[1]).run();return z.meta?.changes?json({ok:true}):json({error:"Movie not found."},404)}if(mm&&m==="DELETE"){const z=await e.DB.prepare("DELETE FROM movies WHERE id=?").bind(mm[1]).run();return z.meta?.changes?json({ok:true}):json({error:"Movie not found."},404)}
-if(p==="/api/config"&&m==="PUT"){const d=await body(r);let v;try{v=new URL(String(d?.telegram||"")).href}catch{return json({error:"Enter a valid channel URL."},400)}if(!["http:","https:"].includes(new URL(v).protocol))return json({error:"Only HTTP or HTTPS accepted."},400);await e.DB.prepare("INSERT INTO settings(key,value) VALUES('telegram',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(v).run();return json({ok:true})}return json({error:"API route not found."},404)}
-export default{async fetch(r,e){const u=new URL(r.url);if(u.pathname==="/telegram/webhook"&&r.method==="POST"){if(!e.SESSION_SECRET||r.headers.get("X-Telegram-Bot-Api-Secret-Token")!==e.SESSION_SECRET)return new Response("Forbidden",{status:403});try{await telegramUpdate(await r.json(),e);return new Response("OK")}catch{return new Response("Webhook error",{status:500})}}if(u.pathname.startsWith("/api/")){try{return await handleApi(r,e,u)}catch{return json({error:"Server error. Check Worker logs and D1 setup."},500)}}return e.ASSETS.fetch(r)}};
+const COOKIE = "nexora_admin";
+const SESSION_SECONDS = 28800;
+const TG_ADMIN_ID = "5493606186";
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...headers
+    }
+  });
+
+const enc = s => new TextEncoder().encode(s);
+
+function b64url(b) {
+  let s = "";
+  for (const x of b) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function un64(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+
+async function mac(v, s) {
+  const k = await crypto.subtle.importKey(
+    "raw", enc(s),
+    { name: "HMAC", hash: "SHA-256" },
+    false, ["sign"]
+  );
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc(v)));
+}
+
+async function makeSession(s) {
+  const p = b64url(enc(JSON.stringify({
+    exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS
+  })));
+  return p + "." + b64url(await mac(p, s));
+}
+
+async function validSession(r, s) {
+  const c = r.headers.get("Cookie") || "";
+  const t = c.split(";")
+    .map(x => x.trim())
+    .find(x => x.startsWith(COOKIE + "="))
+    ?.slice(COOKIE.length + 1);
+
+  if (!t || !s) return false;
+
+  const a = t.split(".");
+  if (a.length !== 2) return false;
+
+  try {
+    const x = await mac(a[0], s);
+    const y = un64(a[1]);
+
+    if (x.length !== y.length) return false;
+
+    let d = 0;
+    for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+
+    return d === 0 &&
+      JSON.parse(new TextDecoder().decode(un64(a[0]))).exp >
+      Math.floor(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}
+
+const cookie = (v, n = SESSION_SECONDS) =>
+  `${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${n}`;
+
+const sameOrigin = r =>
+  !r.headers.get("Origin") ||
+  r.headers.get("Origin") === new URL(r.url).origin;
+
+async function body(r) {
+  try { return await r.json(); }
+  catch { return null; }
+}
+
+function cleanMovie(m) {
+  const o = {};
+
+  for (const k of [
+    "title", "year", "language", "genre",
+    "poster", "description", "link"
+  ]) {
+    o[k] = String(m?.[k] ?? "").trim();
+  }
+
+  if (!o.title || !o.poster || !o.link) {
+    throw Error("Title, poster URL and viewing link are required.");
+  }
+
+  for (const k of ["poster", "link"]) {
+    let u;
+    try { u = new URL(o[k]); }
+    catch { throw Error(`${k} must be a valid URL.`); }
+
+    if (!["https:", "http:"].includes(u.protocol)) {
+      throw Error("Only HTTP or HTTPS URLs are accepted.");
+    }
+  }
+
+  o.year ||= String(new Date().getFullYear());
+  o.language ||= "Other";
+
+  return o;
+}
+
+async function tg(e, method, payload = {}) {
+  if (!e.MG_FILTER_BOT_TOKEN) {
+    throw Error("MG_FILTER_BOT_TOKEN secret is missing.");
+  }
+
+  const r = await fetch(
+    `https://api.telegram.org/bot${e.MG_FILTER_BOT_TOKEN}/${method}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }
+  );
+
+  const d = await r.json();
+
+  if (!r.ok || !d.ok) {
+    throw Error(d.description || "Telegram API error");
+  }
+
+  return d.result;
+}
+
+async function tgMessage(e, chatId, text) {
+  return tg(e, "sendMessage", {
+    chat_id: chatId,
+    text,
+    disable_web_page_preview: true
+  });
+}
+
+function safeText(s, max = 180) {
+  return String(s || "").replace(/[<>&]/g, "").slice(0, max);
+}
+
+async function setTelegramState(e, userId, chatId, state, data = {}) {
+  await e.DB.prepare(`
+    INSERT INTO telegram_user_state
+      (user_id, chat_id, state, data_json, updated_at)
+    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id) DO UPDATE SET
+      chat_id=excluded.chat_id,
+      state=excluded.state,
+      data_json=excluded.data_json,
+      updated_at=CURRENT_TIMESTAMP
+  `).bind(
+    String(userId),
+    String(chatId),
+    state,
+    JSON.stringify(data)
+  ).run();
+}
+
+async function getTelegramState(e, userId) {
+  return e.DB.prepare(
+    "SELECT state,data_json FROM telegram_user_state WHERE user_id=?"
+  ).bind(String(userId)).first();
+}
+
+async function clearTelegramState(e, userId) {
+  await e.DB.prepare(
+    "DELETE FROM telegram_user_state WHERE user_id=?"
+  ).bind(String(userId)).run();
+}
+
+function parseMovieMessage(text) {
+  const labels = {
+    "movie name": "title",
+    "title": "title",
+    "poster url": "poster",
+    "poster": "poster",
+    "year": "year",
+    "release year": "year",
+    "language": "language",
+    "genre": "genre",
+    "description": "description",
+    "viewing link": "link",
+    "authorized viewing link": "link",
+    "link": "link"
+  };
+
+  const result = {};
+  const lines = String(text || "").split(/\r?\n/);
+
+  for (const line of lines) {
+    const pos = line.indexOf(":");
+    if (pos < 1) continue;
+
+    const label = line.slice(0, pos).trim().toLowerCase();
+    const key = labels[label];
+
+    if (key) result[key] = line.slice(pos + 1).trim();
+  }
+
+  return result;
+}
+
+async function publishTelegramMovie(e, chatId, userId) {
+  const state = await getTelegramState(e, userId);
+
+  if (!state || state.state !== "movie_draft") {
+    return tgMessage(e, chatId, "No movie draft found. Send /add first.");
+  }
+
+  let movie;
+
+  try {
+    movie = cleanMovie(JSON.parse(state.data_json || "{}"));
+  } catch (err) {
+    return tgMessage(e, chatId, "Movie details incomplete: " + err.message);
+  }
+
+  const duplicate = await e.DB.prepare(`
+    SELECT id FROM movies
+    WHERE LOWER(title)=LOWER(?) AND year=?
+    LIMIT 1
+  `).bind(movie.title, movie.year).first();
+
+  if (duplicate) {
+    return tgMessage(
+      e, chatId,
+      "This movie already exists in NEXORA. No duplicate was added."
+    );
+  }
+
+  const id = crypto.randomUUID();
+
+  await e.DB.prepare(`
+    INSERT INTO movies
+      (id,title,year,language,genre,poster,description,link)
+    VALUES (?,?,?,?,?,?,?,?)
+  `).bind(
+    id,
+    movie.title,
+    movie.year,
+    movie.language,
+    movie.genre,
+    movie.poster,
+    movie.description,
+    movie.link
+  ).run();
+
+  await clearTelegramState(e, userId);
+
+  return tgMessage(
+    e,
+    chatId,
+    "✅ Movie published successfully!\n\n" +
+    `Title: ${safeText(movie.title)}\n` +
+    `Year: ${safeText(movie.year)}\n` +
+    `Language: ${safeText(movie.language)}\n\n` +
+    "NEXORA database updated."
+  );
+}
+
+async function telegramMovieUpdate(update, e) {
+  const m = update.message;
+
+  if (!m?.chat?.id || !m?.from?.id) return;
+
+  const chatId = String(m.chat.id);
+  const userId = String(m.from.id);
+  const text = String(m.text || "").trim();
+
+  if (userId !== TG_ADMIN_ID) {
+    return tgMessage(e, chatId, "⛔ You are not authorized to use this bot.");
+  }
+
+  if (m.chat.type !== "private") {
+    return tgMessage(e, chatId, "Please use this bot in private chat.");
+  }
+
+  if (text === "/start" || text === "/help") {
+    return tgMessage(
+      e,
+      chatId,
+      "NEXORA MOVIE MANAGER\n\n" +
+      "/add - Start a new movie entry\n" +
+      "/done - Publish movie to website\n" +
+      "/cancel - Cancel current entry\n" +
+      "/help - Show commands"
+    );
+  }
+
+  if (text === "/add") {
+    await setTelegramState(e, userId, chatId, "movie_draft", {});
+
+    return tgMessage(
+      e,
+      chatId,
+      "🎬 NEXORA MOVIE ENTRY\n\n" +
+      "Copy this format, fill the details and send it as ONE message:\n\n" +
+      "Movie Name:\n" +
+      "Poster URL:\n" +
+      "Year:\n" +
+      "Language:\n" +
+      "Genre:\n" +
+      "Description:\n" +
+      "Viewing Link:\n\n" +
+      "After sending the details, send /done to publish.\n" +
+      "Send /cancel to cancel."
+    );
+  }
+
+  if (text === "/cancel") {
+    await clearTelegramState(e, userId);
+    return tgMessage(e, chatId, "Movie entry cancelled.");
+  }
+
+  if (text === "/done") {
+    return publishTelegramMovie(e, chatId, userId);
+  }
+
+  const current = await getTelegramState(e, userId);
+
+  if (!current || current.state !== "movie_draft") {
+    return tgMessage(e, chatId, "Send /add to start a movie entry.");
+  }
+
+  const fields = parseMovieMessage(text);
+
+  if (!Object.keys(fields).length) {
+    return tgMessage(
+      e, chatId,
+      "I could not read the format. Send the movie details using the labels provided by /add."
+    );
+  }
+
+  let previous = {};
+
+  try {
+    previous = JSON.parse(current.data_json || "{}");
+  } catch {}
+
+  const draft = { ...previous, ...fields };
+
+  await setTelegramState(e, userId, chatId, "movie_draft", draft);
+
+  const missing = ["title", "poster", "link"].filter(k => !draft[k]);
+
+  if (missing.length) {
+    return tgMessage(
+      e,
+      chatId,
+      "Details received. Still required: " + missing.join(", ") +
+      "\nSend the missing fields, then /done."
+    );
+  }
+
+  return tgMessage(
+    e,
+    chatId,
+    "Details received:\n" +
+    `Movie: ${safeText(draft.title)}\n` +
+    `Year: ${safeText(draft.year)}\n` +
+    `Language: ${safeText(draft.language)}\n\n` +
+    "Check the details and send /done to publish, or /cancel to cancel."
+  );
+}
+
+async function handleApi(r, e, u) {
+  const p = u.pathname;
+  const method = r.method;
+
+  if (p === "/api/session" && method === "GET") {
+    return json({
+      authenticated: await validSession(r, e.SESSION_SECRET)
+    });
+  }
+
+  if (p === "/api/login" && method === "POST") {
+    if (!sameOrigin(r)) return json({ error: "Invalid request origin." }, 403);
+
+    const d = await body(r);
+
+    if (!e.ADMIN_PASSWORD || !e.SESSION_SECRET) {
+      return json({ error: "Admin secrets are not configured." }, 503);
+    }
+
+    const a = new Uint8Array(await crypto.subtle.digest(
+      "SHA-256", enc(String(d?.password || ""))
+    ));
+
+    const b = new Uint8Array(await crypto.subtle.digest(
+      "SHA-256", enc(e.ADMIN_PASSWORD)
+    ));
+
+    let x = 0;
+    for (let i = 0; i < a.length; i++) x |= a[i] ^ b[i];
+
+    if (x) return json({ error: "Incorrect password." }, 401);
+
+    return json(
+      { ok: true },
+      200,
+      { "Set-Cookie": cookie(await makeSession(e.SESSION_SECRET)) }
+    );
+  }
+
+  if (p === "/api/logout" && method === "POST") {
+    return json({ ok: true }, 200, {
+      "Set-Cookie": cookie("", 0)
+    });
+  }
+
+  if (p === "/api/movies" && method === "GET") {
+    const { results } = await e.DB.prepare(`
+      SELECT id,title,year,language,genre,poster,description,link
+      FROM movies ORDER BY created_at DESC
+    `).all();
+
+    return json({ movies: results || [] });
+  }
+
+  if (p === "/api/config" && method === "GET") {
+    const row = await e.DB.prepare(
+      "SELECT value FROM settings WHERE key='telegram'"
+    ).first();
+
+    return json({ telegram: row?.value || "https://t.me/" });
+  }
+
+  if (!await validSession(r, e.SESSION_SECRET)) {
+    return json({ error: "Please sign in again." }, 401);
+  }
+
+  if (!sameOrigin(r)) {
+    return json({ error: "Invalid request origin." }, 403);
+  }
+
+  if (p === "/api/telegram/filter-webhook" && method === "POST") {
+    if (!e.MG_FILTER_BOT_TOKEN || !e.SESSION_SECRET) {
+      return json({ error: "Telegram bot secrets are missing." }, 503);
+    }
+
+    const webhook = new URL(
+      "/telegram/filter-webhook", u.origin
+    ).href;
+
+    await tg(e, "setWebhook", {
+      url: webhook,
+      secret_token: e.SESSION_SECRET,
+      allowed_updates: ["message"]
+    });
+
+    return json({ ok: true, webhook });
+  }
+
+  if (p === "/api/movies" && method === "POST") {
+    const d = await body(r);
+    let movie;
+
+    try {
+      movie = cleanMovie(d);
+    } catch (err) {
+      return json({ error: err.message }, 400);
+    }
+
+    const id = crypto.randomUUID();
+
+    await e.DB.prepare(`
+      INSERT INTO movies
+        (id,title,year,language,genre,poster,description,link)
+      VALUES (?,?,?,?,?,?,?,?)
+    `).bind(
+      id, movie.title, movie.year, movie.language,
+      movie.genre, movie.poster, movie.description, movie.link
+    ).run();
+
+    return json({ ok: true, id }, 201);
+  }
+
+  const match = p.match(/^\/api\/movies\/([a-f0-9-]+)$/i);
+
+  if (match && method === "PUT") {
+    const d = await body(r);
+    let movie;
+
+    try {
+      movie = cleanMovie(d);
+    } catch (err) {
+      return json({ error: err.message }, 400);
+    }
+
+    const result = await e.DB.prepare(`
+      UPDATE movies
+      SET title=?,year=?,language=?,genre=?,poster=?,
+          description=?,link=?,updated_at=CURRENT_TIMESTAMP
+      WHERE id=?
+    `).bind(
+      movie.title, movie.year, movie.language, movie.genre,
+      movie.poster, movie.description, movie.link, match[1]
+    ).run();
+
+    return result.meta?.changes
+      ? json({ ok: true })
+      : json({ error: "Movie not found." }, 404);
+  }
+
+  if (match && method === "DELETE") {
+    const result = await e.DB.prepare(
+      "DELETE FROM movies WHERE id=?"
+    ).bind(match[1]).run();
+
+    return result.meta?.changes
+      ? json({ ok: true })
+      : json({ error: "Movie not found." }, 404);
+  }
+
+  if (p === "/api/config" && method === "PUT") {
+    const d = await body(r);
+    let value;
+
+    try {
+      value = new URL(String(d?.telegram || "")).href;
+    } catch {
+      return json({ error: "Enter a valid channel URL." }, 400);
+    }
+
+    if (!["http:", "https:"].includes(new URL(value).protocol)) {
+      return json({ error: "Only HTTP or HTTPS accepted." }, 400);
+    }
+
+    await e.DB.prepare(`
+      INSERT INTO settings(key,value)
+      VALUES('telegram',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value
+    `).bind(value).run();
+
+    return json({ ok: true });
+  }
+
+  return json({ error: "API route not found." }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (
+      url.pathname === "/telegram/filter-webhook" &&
+      request.method === "POST"
+    ) {
+      if (
+        !env.SESSION_SECRET ||
+        request.headers.get("X-Telegram-Bot-Api-Secret-Token") !==
+        env.SESSION_SECRET
+      ) {
+        return new Response("Forbidden", { status: 403 });
+      }
+
+      try {
+        const update = await request.json();
+        await telegramMovieUpdate(update, env);
+        return new Response("OK");
+      } catch (err) {
+        console.error("Telegram webhook error:", err);
+        return new Response("Webhook error", { status: 500 });
+      }
+    }
+
+    if (url.pathname.startsWith("/api/")) {
+      try {
+        return await handleApi(request, env, url);
+      } catch (err) {
+        console.error("API error:", err);
+        return json({
+          error: "Server error. Check Worker logs and D1 setup."
+        }, 500);
+      }
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
