@@ -310,3 +310,25 @@ $('configForm').addEventListener('submit', async event => {
 
 // Start dashboard
 start();
+
+const connectBotBtn = document.getElementById('connectBotBtn');
+
+if (connectBotBtn) {
+  connectBotBtn.addEventListener('click', async () => {
+    const status = document.getElementById('botStatus');
+
+    connectBotBtn.disabled = true;
+    status.textContent = 'Connecting Telegram bot...';
+
+    try {
+      await request('/api/telegram/filter-webhook', 'POST', {});
+      status.textContent =
+        'Telegram webhook connected successfully. Open @MG_filterbot and send /start.';
+    } catch (error) {
+      status.textContent = 'Connection failed: ' + error.message;
+    } finally {
+      connectBotBtn.disabled = false;
+    }
+  });
+}
+
