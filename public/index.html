@@ -4,112 +4,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090c">
-<meta name="description" content="NEXORA+ - Explore Kannada, Hindi, Tamil, Telugu and Indian movies.">
-<title>NEXORA+ | Movie Collection</title>
-
+<meta name="theme-color" content="#f7f5ff">
+<title>NEXORA | Movies & Series</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
 </head>
+<body class="nex-home">
 
-<body>
-<header class="topbar">
-  <a class="brand" href="index.html">NEXORA<span>+</span></a>
-  <nav>
-    <a href="#latest">Movies</a>
-    <a href="#about">About</a>
-    <a id="telegramTop" class="telegram-link" href="https://t.me/" target="_blank" rel="noopener">Telegram ↗</a>
+<header class="nh-header">
+  <a class="nh-logo" href="index.html"><span class="nh-play">▶</span> NEXORA</a>
+  <nav class="nh-desktop-nav">
+    <a class="active" href="#home">⌂ Home</a>
+    <a href="#trending">▣ Movies</a>
+    <a href="#recent">▱ Series</a>
+    <a href="#genres">▦ Genres</a>
   </nav>
+  <label class="nh-search">
+    <span>⌕</span>
+    <input id="searchInput" type="search" placeholder="Search movies, series, genres...">
+  </label>
+  <a class="nh-profile" href="admin.html">●</a>
+  <button class="nh-menu" id="menuToggle" type="button">☰</button>
 </header>
 
-<main>
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">YOUR ENTERTAINMENT DESTINATION</p>
-      <h1>Stories<br>Beyond <em>Limits.</em></h1>
-      <p class="hero-sub">Discover movies from across Indian languages, all in one curated collection.</p>
-      <a class="primary-btn" href="#latest">EXPLORE COLLECTION <span>↗</span></a>
-    </div>
-
-    <div class="hero-slider" id="heroSlider">
-      <div class="slider-heading">
-        <span>✦ &nbsp; FEATURED MOVIES</span>
-        <span id="sliderPosition">01 / 05</span>
+<main id="home">
+  <section class="nh-hero">
+    <div class="nh-hero-image" id="heroImage">
+      <div class="nh-hero-shade"></div>
+      <button class="nh-hero-arrow nh-prev" id="sliderPrev" type="button">‹</button>
+      <div class="nh-hero-copy">
+        <p class="nh-kicker">NEXORA PRESENTS</p>
+        <h1>YOUR NEXT <span>STORY</span><br>STARTS HERE</h1>
+        <p>Discover a world of movies and series in your language. Explore action, drama, thriller, romance and more — all in one place.</p>
+        <div class="nh-hero-tags"><span>Action</span><span>Drama</span><span>Thriller</span></div>
+        <button class="nh-explore" id="heroExplore" type="button">▶ &nbsp; Explore Movies &nbsp; →</button>
       </div>
-      <div class="slider-window">
-        <div class="slider-track" id="sliderTrack">
-          <div class="slider-loading">Loading movies...</div>
-        </div>
-      </div>
-      <div class="slider-controls">
-        <button type="button" id="sliderPrev" aria-label="Previous movie">←</button>
-        <div class="slider-dots" id="sliderDots"></div>
-        <button type="button" id="sliderNext" aria-label="Next movie">→</button>
-      </div>
+      <button class="nh-hero-arrow nh-next" id="sliderNext" type="button">›</button>
+      <div class="nh-dots" id="sliderDots"></div>
     </div>
   </section>
 
-  <section class="notice">
-    <span class="notice-icon">✦</span>
-    <span>Discover your next favourite movie in the NEXORA collection.</span>
-    <a href="#latest">BROWSE NOW ↗</a>
+  <section class="nh-section" id="trending">
+    <div class="nh-section-title">
+      <h2>Trending now 🔥</h2>
+      <a href="#allMovies">View All →</a>
+    </div>
+    <div class="nh-poster-row" id="trendingRow">
+      <p class="nh-loading">Loading movies…</p>
+    </div>
   </section>
 
-  <section id="latest" class="catalog">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">HANDPICKED FOR YOU</p>
-        <h2>Explore <em>Movies.</em></h2>
-      </div>
-      <span id="movieCount" class="count">0 TITLES</span>
+  <section class="nh-section" id="recent">
+    <div class="nh-section-title">
+      <h2>Recently added ◷</h2>
+      <a href="#allMovies">View All →</a>
     </div>
-
-    <div class="toolbar">
-      <label class="search">
-        <span>⌕</span>
-        <input id="searchInput" type="search" placeholder="Search movie name, language..." aria-label="Search movies">
-      </label>
-
-      <div id="filters" class="filters">
-        <button class="filter active" data-filter="All">All</button>
-        <button class="filter" data-filter="Kannada">Kannada</button>
-        <button class="filter" data-filter="Hindi">Hindi</button>
-        <button class="filter" data-filter="Tamil">Tamil</button>
-        <button class="filter" data-filter="Telugu">Telugu</button>
-        <button class="filter" data-filter="Other">Other</button>
-      </div>
+    <div class="nh-poster-row" id="recentRow">
+      <p class="nh-loading">Loading movies…</p>
     </div>
-
-    <div id="movieGrid" class="movie-grid" aria-live="polite"></div>
-    <p id="emptyState" class="empty hidden">No movies found. Try another search.</p>
   </section>
 
-  <section id="about" class="about">
-    <p class="eyebrow">THE NEXORA EXPERIENCE</p>
-    <h2>Every story deserves<br><em>a screen.</em></h2>
-    <p>Explore movies across Indian languages in one place. Viewing links are provided only for content authorized for distribution.</p>
+  <section class="nh-section" id="genres">
+    <div class="nh-section-title"><h2>Browse by Genre</h2></div>
+    <div class="nh-genre-row" id="genreRow"></div>
+  </section>
+
+  <section class="nh-section nh-all" id="allMovies">
+    <div class="nh-section-title">
+      <h2>Explore all movies</h2>
+      <span id="movieCount">0 titles</span>
+    </div>
+    <div class="nh-filter-row" id="filters">
+      <button class="nh-filter active" data-filter="All">All</button>
+      <button class="nh-filter" data-filter="Kannada">Kannada</button>
+      <button class="nh-filter" data-filter="Hindi">Hindi</button>
+      <button class="nh-filter" data-filter="Tamil">Tamil</button>
+      <button class="nh-filter" data-filter="Telugu">Telugu</button>
+      <button class="nh-filter" data-filter="Other">Other</button>
+    </div>
+    <div class="nh-all-grid" id="movieGrid"></div>
+    <p id="emptyState" class="nh-empty" hidden>No movies found.</p>
   </section>
 </main>
 
-<footer>
-  <a class="brand" href="index.html">NEXORA<span>+</span></a>
-  <span>© <span id="year"></span> NEXORA. All rights reserved.</span>
-  <a href="admin.html">Admin ↗</a>
+<footer class="nh-footer">
+  <a class="nh-logo" href="index.html"><span class="nh-play">▶</span> NEXORA</a>
+  <span>Movies · Series · All Languages</span>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#trending">Movies</a>
+    <a href="#recent">Series</a>
+    <a href="#genres">Genres</a>
+  </nav>
+  <a class="nh-social" id="telegramTop" href="https://t.me/" target="_blank">➤</a>
+  <span id="year"></span>
 </footer>
 
-<div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-backdrop" data-close="true"></div>
-  <article class="modal-panel">
-    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+<nav class="nh-bottom-nav">
+  <a class="active" href="#home"><b>⌂</b><span>Home</span></a>
+  <a href="#allMovies"><b>▣</b><span>Movies</span></a>
+  <a href="#recent"><b>▱</b><span>Series</span></a>
+  <a href="#genres"><b>▦</b><span>Genres</span></a>
+</nav>
+
+<div id="movieModal" class="nh-modal" hidden role="dialog" aria-modal="true">
+  <div class="nh-modal-backdrop" data-close="true"></div>
+  <article class="nh-modal-card">
+    <button class="nh-modal-close" id="modalClose" type="button">×</button>
     <img id="modalPoster" alt="Movie poster">
-    <div class="modal-info">
-      <p id="modalMeta" class="eyebrow"></p>
+    <div class="nh-modal-info">
+      <p id="modalMeta" class="nh-modal-meta"></p>
       <h2 id="modalTitle"></h2>
       <p id="modalDescription"></p>
-      <a id="watchLink" class="primary-btn" href="#" target="_blank" rel="noopener">Open authorized link ↗</a>
-      <p class="fineprint">Access only content you are authorized to view or download.</p>
+      <a id="watchLink" class="nh-explore" href="#" target="_blank" rel="noopener">Open authorized link ↗</a>
+      <p class="nh-disclaimer">Only access content you are authorized to view or download.</p>
     </div>
   </article>
 </div>
