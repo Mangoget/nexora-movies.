@@ -6,6 +6,8 @@ let currentMovies = [];
 
 async function request(path, method = 'GET', body) {
   const response = await fetch(path, {
+    credentials: 'same-origin',
+    cache: 'no-store',
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -215,16 +217,24 @@ async function start() {
 
 // Login
 $('loginBtn').onclick = async () => {
+  const password = $('adminPassword').value;
+  if (!password) {
+    message('Enter your admin password.', true);
+    $('adminPassword').focus();
+    return;
+  }
+  const button = $('loginBtn');
+  button.disabled = true;
+  button.textContent = 'Checking…';
   try {
-    await request('/api/login', 'POST', {
-      password: $('adminPassword').value
-    });
-
+    await request('/api/login', 'POST', { password });
     $('adminPassword').value = '';
     await start();
-
   } catch (error) {
-    message(error.message, true);
+    message(error.message || 'Login failed. Check ADMIN_PASSWORD in Cloudflare.', true);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Sign in <span>↗</span>';
   }
 };
 
