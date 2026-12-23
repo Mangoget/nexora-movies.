@@ -313,7 +313,54 @@ async function api(path) {
   $('heroExplore').onclick = () =>
     $('trending').scrollIntoView({ behavior: 'smooth' });
 
+  const searchBox = $('siteSearch');
+  const searchToggle = $('searchToggle');
+
+  function openSearch() {
+    if (!searchBox || !search) return;
+    searchBox.classList.add('expanded');
+    searchToggle?.setAttribute('aria-expanded', 'true');
+    searchToggle?.setAttribute('aria-label', 'Close movie search');
+    search.focus();
+  }
+
+  function closeSearch() {
+    if (!searchBox) return;
+    searchBox.classList.remove('expanded');
+    searchToggle?.setAttribute('aria-expanded', 'false');
+    searchToggle?.setAttribute('aria-label', 'Open movie search');
+  }
+
+  searchToggle?.addEventListener('click', () => {
+    if (searchBox?.classList.contains('expanded')) {
+      if (search?.value.trim()) {
+        search.value = '';
+        renderAll();
+      } else {
+        closeSearch();
+      }
+    } else {
+      openSearch();
+    }
+  });
+
   search?.addEventListener('input', renderAll);
+
+  search?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      $('allMovies')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (event.key === 'Escape') {
+      if (search.value.trim()) {
+        search.value = '';
+        renderAll();
+      } else {
+        closeSearch();
+        search.blur();
+      }
+    }
+  });
 
   document.querySelectorAll('.nh-filter')
     .forEach(button => {

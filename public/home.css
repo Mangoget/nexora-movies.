@@ -9,8 +9,9 @@ body.nex-home{margin:0;background:#f7f6fc;color:#11152f;font-family:'DM Sans',Ar
 .nex-home .nh-desktop-nav{display:flex;align-items:center;gap:9px;margin:auto}
 .nex-home .nh-desktop-nav a{padding:10px 14px;border-radius:12px;color:#20223b;text-decoration:none;font-size:13px;font-weight:700}
 .nex-home .nh-desktop-nav a.active,.nex-home .nh-desktop-nav a:hover{background:#7627db;color:white}
-.nex-home .nh-search{height:40px;width:min(280px,25vw);display:flex;align-items:center;gap:8px;background:#f1eff7;border:1px solid #e7e3f0;border-radius:15px;padding:0 13px}
-.nex-home .nh-search input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:12px}
+.nex-home .nh-search{height:40px;width:min(280px,25vw);display:flex;align-items:center;gap:8px;background:#f1eff7;border:1px solid #e7e3f0;border-radius:15px;padding:0 10px}
+.nex-home .nh-search-trigger{width:25px;height:28px;flex:0 0 25px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#28243d;font:22px/1 'DM Sans',Arial,sans-serif;cursor:pointer}
+.nex-home .nh-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:12px}
 .nex-home .nh-profile{width:35px;height:35px;display:grid;place-items:center;background:#7627db;color:white;text-decoration:none;border-radius:50%}
 .nex-home .nh-menu{display:none;border:0;background:none;font-size:23px}
 .nex-home main{max-width:1440px;margin:auto}
@@ -87,8 +88,12 @@ body.nex-home{margin:0;background:#f7f6fc;color:#11152f;font-family:'DM Sans',Ar
  .nex-home .nh-logo{font-size:22px;margin-right:auto}
  .nex-home .nh-desktop-nav{display:none;position:absolute;top:61px;left:0;right:0;padding:12px;background:#fff;border-bottom:1px solid #e8e5f2}
  .nex-home .nh-desktop-nav.open{display:flex;justify-content:space-around}
- .nex-home .nh-search{width:38px;height:38px;flex:0 0 38px;padding:0;justify-content:center;border-radius:50%}
+ .nex-home .nh-search{width:38px;height:38px;flex:0 0 38px;padding:0;justify-content:center;border-radius:50%;transition:width .2s ease,box-shadow .2s ease}
+ .nex-home .nh-search-trigger{width:36px;height:36px;flex-basis:36px;font-size:22px}
  .nex-home .nh-search input{display:none}
+ .nex-home .nh-search.expanded{position:absolute;left:12px;right:58px;top:10px;z-index:25;width:auto;height:42px;flex:none;justify-content:flex-start;padding:0 10px;background:#fff;border-color:#d9c8f5;box-shadow:0 8px 28px #24104726;border-radius:13px}
+ .nex-home .nh-search.expanded input{display:block;flex:1;font-size:13px}
+ .nex-home .nh-search.expanded .nh-search-trigger{flex-basis:28px;width:28px}
  .nex-home .nh-profile{width:34px;height:34px}
  .nex-home .nh-menu{display:block;padding:0}
  .nex-home .nh-hero{padding:10px 12px 0}

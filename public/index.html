@@ -22,9 +22,12 @@
     <a href="#recent">▱ Series</a>
     <a href="#genres">▦ Genres</a>
   </nav>
-  <label class="nh-search">
-    <span>⌕</span>
-    <input id="searchInput" type="search" placeholder="Search movies, series, genres...">
+  <label class="nh-search" id="siteSearch">
+    <button class="nh-search-trigger" id="searchToggle" type="button"
+      aria-label="Open movie search" aria-expanded="false">⌕</button>
+    <input id="searchInput" type="search"
+      placeholder="Search movies, series, genres..."
+      aria-label="Search movies, series, genres">
   </label>
   <a class="nh-profile" href="admin.html">●</a>
   <button class="nh-menu" id="menuToggle" type="button">☰</button>
