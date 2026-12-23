@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090a0e">
+<meta name="theme-color" content="#f7f5ff">
 <title>NEXORA Admin Studio</title>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -67,7 +67,9 @@
   <!-- DASHBOARD -->
   <section id="adminPanel" class="hidden">
 
+    <!-- STATISTICS -->
     <div class="admin-stats">
+
       <article>
         <span>TOTAL MOVIES</span>
         <strong id="statMovies">0</strong>
@@ -85,6 +87,7 @@
         <strong class="stat-online">● ONLINE</strong>
         <small>Admin dashboard</small>
       </article>
+
     </div>
 
     <div class="admin-work-grid">
@@ -111,6 +114,7 @@
           </label>
 
           <div class="admin-two">
+
             <label>
               RELEASE YEAR *
               <input id="year" type="number"
@@ -123,6 +127,7 @@
               <input id="language" type="text"
                 placeholder="Kannada, Hindi" required>
             </label>
+
           </div>
 
           <label>
@@ -154,6 +159,7 @@
           </label>
 
           <div class="admin-actions">
+
             <button id="saveBtn" class="primary-btn" type="submit">
               Publish movie <span>↗</span>
             </button>
@@ -161,34 +167,43 @@
             <button id="resetBtn" class="secondary-btn" type="button">
               Clear form
             </button>
+
           </div>
 
         </form>
+
       </section>
 
       <!-- SIDE CONTENT -->
       <div class="admin-side-column">
 
+        <!-- MOVIE LIBRARY -->
         <section class="admin-card">
+
           <div class="admin-card-head">
             <div>
               <p class="eyebrow">YOUR COLLECTION</p>
               <h2>Movie library</h2>
             </div>
+
             <span id="libraryCount" class="admin-count">0</span>
           </div>
 
           <div id="adminRows" class="admin-rows">
             <p class="admin-empty">Loading movies...</p>
           </div>
+
         </section>
 
+        <!-- TELEGRAM CHANNEL -->
         <section class="admin-card">
+
           <div class="admin-card-head">
             <div>
               <p class="eyebrow">WEBSITE SETTINGS</p>
               <h2>Telegram channel</h2>
             </div>
+
             <span class="admin-channel-icon">↗</span>
           </div>
 
@@ -197,6 +212,7 @@
           </p>
 
           <form id="configForm" class="admin-form">
+
             <label>
               CHANNEL URL
               <input id="telegramUrl" type="url"
@@ -206,11 +222,70 @@
             <button class="primary-btn" type="submit">
               Save channel URL ↗
             </button>
+
           </form>
+
+        </section>
+
+        <!-- TELEGRAM MOVIE MANAGER -->
+        <section class="admin-card">
+
+          <div class="admin-card-head">
+            <div>
+              <p class="eyebrow">TELEGRAM INTEGRATION</p>
+              <h2>Movie Manager Bot</h2>
+            </div>
+
+            <span class="admin-channel-icon">↗</span>
+          </div>
+
+          <p class="admin-help">
+            Connect your Telegram bot to publish movie details directly to NEXORA.
+          </p>
+
+          <div class="telegram-bot-panel">
+
+            <div class="telegram-bot-info">
+              <strong>@MG_filterbot</strong>
+              <small>Private administrator access</small>
+            </div>
+
+            <a
+              class="secondary-btn"
+              href="https://t.me/MG_filterbot"
+              target="_blank"
+              rel="noopener noreferrer">
+              Open Telegram ↗
+            </a>
+
+          </div>
+
+          <button
+            id="connectBotBtn"
+            class="primary-btn admin-full-btn"
+            type="button">
+            Connect Telegram Bot ↗
+          </button>
+
+          <p id="botStatus" class="admin-help">
+            Bot connection not checked.
+          </p>
+
+          <div class="telegram-instructions">
+            <strong>How to publish</strong>
+            <p>1. Open @MG_filterbot.</p>
+            <p>2. Send /start.</p>
+            <p>3. Send /add.</p>
+            <p>4. Fill movie details.</p>
+            <p>5. Send /done to publish.</p>
+          </div>
+
         </section>
 
       </div>
+
     </div>
+
   </section>
 
   <footer class="admin-footer">
@@ -221,5 +296,6 @@
 </main>
 
 <script src="admin.js"></script>
+
 </body>
 </html>
