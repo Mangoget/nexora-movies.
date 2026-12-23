@@ -1,0 +1,133 @@
+
+/* NEXORA PUBLIC HOMEPAGE — ADMIN NOT AFFECTED */
+
+body.nex-home{margin:0;background:#f7f6fc;color:#11152f;font-family:'DM Sans',Arial,sans-serif;padding-bottom:0}
+.nex-home *{box-sizing:border-box}
+.nex-home .nh-header{height:72px;padding:0 clamp(18px,4.5vw,70px);display:flex;align-items:center;gap:28px;background:#fff;border-bottom:1px solid #e8e5f2;position:sticky;top:0;z-index:20}
+.nex-home .nh-logo{display:flex;align-items:center;gap:8px;color:#11152f;text-decoration:none;font-size:25px;font-weight:800;white-space:nowrap}
+.nex-home .nh-play{color:#7627db;font-size:28px}
+.nex-home .nh-desktop-nav{display:flex;align-items:center;gap:9px;margin:auto}
+.nex-home .nh-desktop-nav a{padding:10px 14px;border-radius:12px;color:#20223b;text-decoration:none;font-size:13px;font-weight:700}
+.nex-home .nh-desktop-nav a.active,.nex-home .nh-desktop-nav a:hover{background:#7627db;color:white}
+.nex-home .nh-search{height:40px;width:min(280px,25vw);display:flex;align-items:center;gap:8px;background:#f1eff7;border:1px solid #e7e3f0;border-radius:15px;padding:0 13px}
+.nex-home .nh-search input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:12px}
+.nex-home .nh-profile{width:35px;height:35px;display:grid;place-items:center;background:#7627db;color:white;text-decoration:none;border-radius:50%}
+.nex-home .nh-menu{display:none;border:0;background:none;font-size:23px}
+.nex-home main{max-width:1440px;margin:auto}
+.nex-home .nh-hero{padding:14px 3.2% 0}
+.nex-home .nh-hero-image{height:clamp(300px,31vw,430px);position:relative;overflow:hidden;border-radius:18px;background-color:#e5e0f4;background-size:cover;background-position:center 35%}
+.nex-home .nh-hero-shade{position:absolute;inset:0;pointer-events:none}
+.nex-home .nh-hero-copy{position:absolute;z-index:2;left:7%;top:50%;transform:translateY(-50%);width:min(44%,500px);color:#11152f}
+.nex-home .nh-kicker{font-size:11px;font-weight:800;letter-spacing:1.6px;margin:0 0 12px}
+.nex-home .nh-hero-copy h1{font-size:clamp(32px,4vw,58px);line-height:.98;letter-spacing:-2.6px;margin:0 0 13px;font-weight:800}
+.nex-home .nh-hero-copy h1 span{color:#7627db}
+.nex-home .nh-hero-copy>p:not(.nh-kicker){font-size:clamp(12px,1.2vw,15px);line-height:1.5;max-width:390px;margin:0 0 14px}
+.nex-home .nh-hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.nex-home .nh-hero-tags span{padding:7px 13px;border-radius:20px;background:#eee9fa;font-size:11px;font-weight:700}
+.nex-home .nh-explore{display:inline-flex;align-items:center;border:0;border-radius:13px;padding:13px 19px;background:#7627db;color:#fff;font:700 13px 'DM Sans',Arial,sans-serif;text-decoration:none;cursor:pointer}
+.nex-home .nh-hero-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#171832;font-size:30px;cursor:pointer}
+.nex-home .nh-prev{left:10px}.nex-home .nh-next{right:10px}
+.nex-home .nh-dots{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
+.nex-home .nh-dots button{width:8px;height:8px;padding:0;border:0;border-radius:10px;background:#fff;cursor:pointer}
+.nex-home .nh-dots button.active{width:23px;background:#7627db}
+.nex-home .nh-section{padding:22px 3.5% 0}
+.nex-home .nh-section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.nex-home .nh-section-title h2{margin:0;color:#11152f;font-size:clamp(19px,1.7vw,25px)}
+.nex-home .nh-section-title>a{color:#7627db;text-decoration:none;font-size:13px;font-weight:800}
+.nex-home .nh-poster-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:13px;overflow-x:auto;padding:2px 1px 8px}
+.nex-home .nh-poster-card{min-width:0;cursor:pointer;outline-offset:3px}
+.nex-home .nh-poster{position:relative;aspect-ratio:2/2.75;border-radius:10px;overflow:hidden;background:#e9e5f1}
+.nex-home .nh-poster img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s}
+.nex-home .nh-poster-card:hover img{transform:scale(1.04)}
+.nex-home .nh-poster-fallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(145deg,#eee9fb,#d9d0f1);color:#76669b;font-weight:800}
+.nex-home .nh-hd{position:absolute;right:6px;top:6px;padding:3px 6px;border-radius:5px;background:#fff;color:#11152f;font-size:9px;font-weight:800}
+.nex-home .nh-poster-overlay{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:18px 7px 7px;background:linear-gradient(transparent,#000b);color:white;font-size:9px;font-weight:700}
+.nex-home .nh-poster-card h3{margin:7px 1px 2px;color:#171832;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nex-home .nh-poster-card>p{margin:0 1px;color:#77758a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nex-home .nh-loading,.nex-home .nh-empty{color:#77758a;font-size:13px}
+.nex-home .nh-genre-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.nex-home .nh-genre{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border:1px solid #e7e1f3;border-radius:14px;background:#eeeafb;color:#211a3e;font:700 11px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.nex-home .nh-genre span{font-size:17px;color:#7627db}
+.nex-home .nh-genre.active,.nex-home .nh-genre:hover{background:#7627db;color:#fff}
+.nex-home .nh-genre.active span,.nex-home .nh-genre:hover span{color:#fff}
+.nex-home .nh-all{padding-bottom:55px}
+.nex-home .nh-filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px}
+.nex-home .nh-filter{padding:8px 14px;border:1px solid #e4deef;border-radius:20px;background:white;color:#5c5870;font:700 11px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.nex-home .nh-filter.active{background:#7627db;color:white}
+.nex-home .nh-all-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 13px}
+.nex-home .nh-footer{min-height:82px;padding:18px 4%;display:flex;align-items:center;justify-content:space-between;gap:18px;background:#eeeafb}
+.nex-home .nh-footer .nh-logo{font-size:22px}
+.nex-home .nh-footer>span{font-size:10px;color:#66617b}
+.nex-home .nh-footer nav{display:flex;gap:22px}
+.nex-home .nh-footer nav a{color:#27233d;text-decoration:none;font-size:11px;font-weight:700}
+.nex-home .nh-social{width:34px;height:34px;display:grid;place-items:center;border:1px solid #d6cde9;border-radius:50%;color:#7627db;text-decoration:none}
+.nex-home .nh-bottom-nav{display:none}
+.nex-home .nh-modal[hidden]{display:none}
+.nex-home .nh-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px}
+.nex-home .nh-modal-backdrop{position:absolute;inset:0;background:#141025b8;backdrop-filter:blur(5px)}
+.nex-home .nh-modal-card{position:relative;z-index:1;display:grid;grid-template-columns:190px 1fr;gap:22px;width:min(650px,100%);padding:22px;background:#fff;border-radius:17px}
+.nex-home .nh-modal-card>img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:9px}
+.nex-home .nh-modal-close{position:absolute;right:9px;top:5px;border:0;background:none;font-size:29px;cursor:pointer}
+.nex-home .nh-modal-info{align-self:center;padding-right:15px}
+.nex-home .nh-modal-info h2{margin:8px 0;font-size:27px}
+.nex-home .nh-modal-meta{font-size:11px;font-weight:800;color:#7627db}
+.nex-home .nh-modal-info>p:not(.nh-modal-meta):not(.nh-disclaimer){font-size:13px;line-height:1.65;color:#69677d}
+.nex-home .nh-disclaimer{font-size:9px;color:#9994a8;margin-top:15px}
+
+@media(max-width:900px){
+ .nex-home .nh-header{gap:13px;padding:0 18px}
+ .nex-home .nh-desktop-nav a{padding:9px;font-size:11px}
+ .nex-home .nh-poster-row{grid-template-columns:repeat(6,minmax(110px,1fr))}
+ .nex-home .nh-genre-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .nex-home .nh-all-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ body.nex-home{padding-bottom:66px}
+ .nex-home .nh-header{height:62px;padding:0 15px;gap:12px}
+ .nex-home .nh-logo{font-size:22px;margin-right:auto}
+ .nex-home .nh-desktop-nav{display:none;position:absolute;top:61px;left:0;right:0;padding:12px;background:#fff;border-bottom:1px solid #e8e5f2}
+ .nex-home .nh-desktop-nav.open{display:flex;justify-content:space-around}
+ .nex-home .nh-search{width:38px;height:38px;flex:0 0 38px;padding:0;justify-content:center;border-radius:50%}
+ .nex-home .nh-search input{display:none}
+ .nex-home .nh-profile{width:34px;height:34px}
+ .nex-home .nh-menu{display:block;padding:0}
+ .nex-home .nh-hero{padding:10px 12px 0}
+ .nex-home .nh-hero-image{height:390px;border-radius:15px;background-position:62% center}
+ .nex-home .nh-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,9,18,.91),rgba(10,9,18,.25) 75%,transparent);pointer-events:none}
+ .nex-home .nh-hero-copy{z-index:2;top:auto;bottom:27px;left:17px;right:17px;transform:none;width:auto;color:#fff}
+ .nex-home .nh-kicker{font-size:9px;margin-bottom:8px}
+ .nex-home .nh-hero-copy h1{font-size:clamp(30px,9vw,43px);letter-spacing:-1.6px}
+ .nex-home .nh-hero-copy h1 span{color:#d49bff}
+ .nex-home .nh-hero-copy>p:not(.nh-kicker){font-size:11px;line-height:1.45;margin-bottom:8px}
+ .nex-home .nh-hero-tags{margin:8px 0}
+ .nex-home .nh-hero-tags span{padding:6px 10px;font-size:9px;background:#ffffff2c;color:white}
+ .nex-home .nh-explore{padding:11px 14px;font-size:11px}
+ .nex-home .nh-hero-arrow{width:32px;height:32px;font-size:23px;top:43%}
+ .nex-home .nh-section{padding:19px 14px 0}
+ .nex-home .nh-section-title h2{font-size:18px}
+ .nex-home .nh-section-title>a{font-size:11px}
+ .nex-home .nh-poster-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:31%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+ .nex-home .nh-poster-card{scroll-snap-align:start}
+ .nex-home .nh-poster{border-radius:8px}
+ .nex-home .nh-poster-card h3{font-size:11px}
+ .nex-home .nh-poster-card>p{font-size:9px}
+ .nex-home .nh-genre-row{display:flex;overflow-x:auto;gap:8px}
+ .nex-home .nh-genre{flex:0 0 auto;padding:10px 13px}
+ .nex-home .nh-all-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 9px}
+ .nex-home .nh-all-grid .nh-poster-card h3{font-size:10px}
+ .nex-home .nh-all-grid .nh-poster-card>p{font-size:8px}
+ .nex-home .nh-footer{display:none}
+ .nex-home .nh-bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;height:66px;display:flex;justify-content:space-around;align-items:center;background:rgba(255,255,255,.97);border-top:1px solid #e8e3f0;padding-bottom:env(safe-area-inset-bottom)}
+ .nex-home .nh-bottom-nav a{min-width:55px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#28243d;font-size:10px}
+ .nex-home .nh-bottom-nav b{font-size:21px;line-height:1.1}
+ .nex-home .nh-bottom-nav a.active{color:#7627db;font-weight:800}
+ .nex-home .nh-modal-card{grid-template-columns:105px 1fr;gap:13px;padding:15px}
+ .nex-home .nh-modal-info h2{font-size:19px}
+ .nex-home .nh-modal-info>p:not(.nh-modal-meta):not(.nh-disclaimer){font-size:11px}
+ .nex-home .nh-modal-info .nh-explore{font-size:10px;padding:9px}
+}
+@media(max-width:380px){
+ .nex-home .nh-poster-row{grid-auto-columns:36%}
+ .nex-home .nh-all-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nex-home .nh-hero-image{height:365px}
+}
