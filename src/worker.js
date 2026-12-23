@@ -445,8 +445,8 @@ async function handleApi(r, e, u) {
   }
 
   if (p === "/api/telegram/filter-webhook" && method === "POST") {
-    if (!e.MG_FILTER_BOT_TOKEN || !e.SESSION_SECRET) {
-      return json({ error: "Telegram bot secrets are missing." }, 503);
+    if (!e.MG_FILTER_BOT_TOKEN || !e.MG_FILTER_WEBHOOK_SECRET) {
+      return json({ error: "Telegram bot token or webhook secret is missing." }, 503);
     }
 
     const webhook = new URL(
@@ -455,7 +455,7 @@ async function handleApi(r, e, u) {
 
     await tg(e, "setWebhook", {
       url: webhook,
-      secret_token: e.SESSION_SECRET,
+      secret_token: e.MG_FILTER_WEBHOOK_SECRET,
       allowed_updates: ["message"]
     });
 
@@ -558,9 +558,9 @@ export default {
       request.method === "POST"
     ) {
       if (
-        !env.SESSION_SECRET ||
+        !env.MG_FILTER_WEBHOOK_SECRET ||
         request.headers.get("X-Telegram-Bot-Api-Secret-Token") !==
-        env.SESSION_SECRET
+        env.MG_FILTER_WEBHOOK_SECRET
       ) {
         return new Response("Forbidden", { status: 403 });
       }
