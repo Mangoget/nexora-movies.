@@ -1,7 +1,10 @@
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;',
-  '"':'&quot;', "'":'&#39;'
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
 }[c]));
 
 async function api(path) {
@@ -30,7 +33,10 @@ async function api(path) {
   const heroImage = $('heroImage');
 
   const getLanguages = movie =>
-    String(movie.language || '').split(',').map(x => x.trim()).filter(Boolean);
+    String(movie.language || '')
+      .split(',')
+      .map(x => x.trim())
+      .filter(Boolean);
 
   const getDate = movie =>
     new Date(movie.created_at || movie.createdAt || 0).getTime() || 0;
@@ -43,11 +49,12 @@ async function api(path) {
     ].filter(Boolean).join(' · ');
 
     return `
-      <article class="nh-poster-card" tabindex="0" role="button"
-        data-open="${esc(movie.id)}">
+      <article class="nh-poster-card" tabindex="0"
+        role="button" data-open="${esc(movie.id)}">
         <div class="nh-poster">
           ${movie.poster ? `
-            <img loading="lazy" src="${esc(movie.poster)}"
+            <img loading="lazy"
+              src="${esc(movie.poster)}"
               alt="${esc(movie.title)} poster"
               onerror="this.style.display='none';this.nextElementSibling.hidden=false">
           ` : ''}
@@ -61,7 +68,6 @@ async function api(path) {
             <b>${esc(movie.year || '')}</b>
           </div>
         </div>
-
         <h3>${esc(movie.title || 'Untitled')}</h3>
         <p>${esc(details)}</p>
       </article>`;
@@ -108,8 +114,7 @@ async function api(path) {
       const languageMatch = activeLanguage === 'All' ||
         (activeLanguage === 'Other'
           ? !langs.some(x =>
-              ['Kannada', 'Hindi', 'Tamil', 'Telugu']
-                .includes(x))
+              ['Kannada', 'Hindi', 'Tamil', 'Telugu'].includes(x))
           : langs.some(x =>
               x.toLowerCase() === activeLanguage.toLowerCase()));
 
@@ -118,8 +123,11 @@ async function api(path) {
           .includes(activeGenre.toLowerCase());
 
       const text = [
-        movie.title, movie.language, movie.genre,
-        movie.year, movie.description
+        movie.title,
+        movie.language,
+        movie.genre,
+        movie.year,
+        movie.description
       ].join(' ').toLowerCase();
 
       return languageMatch && genreMatch && text.includes(query);
@@ -191,7 +199,9 @@ async function api(path) {
 
     $('modalTitle').textContent = movie.title || '';
     $('modalMeta').textContent = [
-      movie.language, movie.year, movie.genre
+      movie.language,
+      movie.year,
+      movie.genre
     ].filter(Boolean).join(' · ');
 
     $('modalDescription').textContent =
@@ -211,6 +221,7 @@ async function api(path) {
   }
 
   $('modalClose').onclick = closeMovie;
+
   document.querySelector('.nh-modal-backdrop')
     .addEventListener('click', closeMovie);
 
@@ -226,24 +237,27 @@ async function api(path) {
 
     const movie = heroMovies[slideIndex];
 
+    // Show the original poster without a white gradient overlay.
     heroImage.style.backgroundImage = movie.poster
-      ? `linear-gradient(90deg,rgba(247,246,255,.96),rgba(247,246,255,.72) 38%,transparent 78%),url("${String(movie.poster).replace(/["\\]/g, '')}")`
+      ? `url("${String(movie.poster).replace(/["\\]/g, '')}")`
       : 'linear-gradient(120deg,#e9e2ff,#c9baf7)';
 
     heroImage.querySelector('.nh-hero-copy').innerHTML = `
       <p class="nh-kicker">NEXORA PRESENTS</p>
-      <h1>${esc(movie.title || 'YOUR NEXT')}
-        <span>STORY</span><br>STARTS HERE
-      </h1>
+
+      <h1>${esc(movie.title || 'Untitled')}</h1>
+
       <p>${esc(movie.description ||
         'Discover movies and series in your language.')}</p>
+
       <div class="nh-hero-tags">
-        <span>${esc(movie.genre || 'Movies')}</span>
-        <span>${esc(movie.language || 'All languages')}</span>
+        <span>${esc(movie.language || 'All Languages')}</span>
+        <span>${esc(movie.genre || 'Movie')}</span>
         <span>${esc(movie.year || '')}</span>
       </div>
+
       <button class="nh-explore" id="heroExplore" type="button">
-        ▶ &nbsp; Explore Movies &nbsp; →
+        ▶ &nbsp; View Details &nbsp; →
       </button>
     `;
 
@@ -252,7 +266,8 @@ async function api(path) {
     $('sliderDots').innerHTML = heroMovies.map((_, i) => `
       <button type="button"
         class="${i === slideIndex ? 'active' : ''}"
-        data-dot="${i}" aria-label="Slide ${i + 1}">
+        data-dot="${i}"
+        aria-label="Slide ${i + 1}">
       </button>
     `).join('');
 
@@ -270,13 +285,15 @@ async function api(path) {
 
     if (heroMovies.length > 1) {
       slideTimer = setInterval(
-        () => showSlide(slideIndex + 1), 5000
+        () => showSlide(slideIndex + 1),
+        5000
       );
     }
   }
 
   function renderHero() {
     heroMovies = movies.slice(0, 5);
+
     if (!heroMovies.length) return;
 
     showSlide(0);
@@ -333,9 +350,11 @@ async function api(path) {
       } catch {
         $('telegramTop').href = 'https://t.me/';
       }
+
     } catch (error) {
       trendingRow.innerHTML =
         '<p class="nh-loading">Unable to load movies.</p>';
+
       recentRow.innerHTML = '';
       $('emptyState').hidden = false;
       $('emptyState').textContent =
@@ -344,5 +363,6 @@ async function api(path) {
   }
 
   $('year').textContent = new Date().getFullYear();
+
   loadMovies();
 })();
