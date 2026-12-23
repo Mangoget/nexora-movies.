@@ -231,3 +231,256 @@ footer{gap:12px;flex-wrap:wrap}
 .topbar nav .telegram-link{padding:7px 9px}
 footer{padding:22px 14px;gap:14px;justify-content:center}
 }
+/* =================================
+   NEXORA — PREMIUM LIGHT THEME
+   Desktop + Mobile
+================================= */
+
+:root {
+  --bg: #f8f8fc;
+  --panel: #ffffff;
+  --muted: #77778b;
+  --text: #24233a;
+  --accent: #7655e8;
+  --line: #e9e7f1;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* HEADER */
+.topbar {
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 20px rgba(35,25,80,.04);
+}
+
+.brand { color: #24233a; }
+.brand span { color: var(--accent); }
+
+nav a, footer a { color: #66657b; }
+nav a:hover, footer a:hover { color: var(--accent); }
+
+.telegram-link {
+  border-color: #ded8f5;
+  color: var(--accent);
+}
+
+/* HERO */
+.hero {
+  background:
+    radial-gradient(ellipse at 85% 30%, #e9e2ff 0%, transparent 42%);
+}
+
+.eyebrow { color: var(--accent); }
+
+.hero h1 em,
+.about h2 em { color: var(--accent); }
+
+.hero-sub { color: var(--muted); }
+
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px #7655e82b;
+}
+
+.primary-btn:hover {
+  background: #6240d5;
+}
+
+/* FEATURED SLIDER */
+.hero-slider {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 55px rgba(50,35,100,.10);
+}
+
+.slider-heading { color: #77758c; }
+.slider-heading span:last-child { color: var(--accent); }
+
+.slider-window {
+  background: #efedf7;
+  border-color: var(--line);
+}
+
+.hero-slide::before {
+  background: linear-gradient(
+    0deg,
+    rgba(20,15,35,.88),
+    rgba(20,15,35,.05) 75%
+  );
+}
+
+.hero-slide-overlay small { color: #d9ceff; }
+
+.slider-controls > button {
+  background: #f5f3fc;
+  border-color: #e1dcf2;
+  color: #514477;
+}
+
+.slider-controls > button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.slider-dots .hero-dot { background: #ccc6df; }
+.slider-dots .hero-dot.active { background: var(--accent); }
+
+/* NOTICE */
+.notice {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #5f5d73;
+  box-shadow: 0 7px 25px rgba(40,30,90,.04);
+}
+
+.notice-icon,
+.notice a { color: var(--accent); }
+
+/* MOVIE CATALOG */
+.section-head h2 { color: var(--text); }
+
+.count { color: var(--muted); }
+
+.search {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.search input { color: var(--text); }
+.search input::placeholder { color: #9997aa; }
+
+.filter {
+  background: #fff;
+  border-color: #e5e2ef;
+  color: #69677d;
+}
+
+.filter.active,
+.filter:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* MOVIE CARDS */
+.movie-card {
+  padding: 8px 8px 13px;
+  background: #fff;
+  border: 1px solid #eeedf4;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(35,25,80,.05);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgba(50,35,100,.12);
+}
+
+.poster-wrap {
+  background: #eeedf5;
+  border-radius: 8px;
+}
+
+.poster-placeholder {
+  color: #88849b;
+  background: linear-gradient(145deg,#f1eff8,#dedbea);
+}
+
+.movie-card h3 { color: #29263e; }
+.movie-meta { color: var(--muted); }
+
+/* ABOUT */
+.about {
+  background: linear-gradient(135deg,#f0edff,#fff);
+  border-color: var(--line);
+}
+
+.about > p:last-child { color: var(--muted); }
+
+/* FOOTER */
+footer {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* MOVIE DETAILS MODAL */
+.modal-backdrop {
+  background: rgba(25,20,45,.65);
+  backdrop-filter: blur(5px);
+}
+
+.modal-panel {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 25px 80px rgba(20,15,45,.25);
+}
+
+.modal-info > p:not(.eyebrow):not(.fineprint) {
+  color: #69677d;
+}
+
+.modal-close { color: #55516b; }
+.fineprint { color: #9290a2; }
+
+/* ADMIN — preserve functionality,
+   change visual theme only */
+.admin-body,
+.nex-admin {
+  color: var(--text);
+}
+
+/* MOBILE */
+@media (max-width: 760px) {
+  .hero {
+    padding-top: 38px;
+  }
+
+  .hero-slider {
+    border-radius: 14px;
+  }
+
+  .movie-grid {
+    gap: 16px 12px;
+  }
+
+  .movie-card {
+    padding: 6px 6px 11px;
+  }
+
+  .movie-card h3 {
+    font-size: 12px;
+  }
+
+  .section-head h2 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand { font-size: 19px; }
+
+  .topbar nav { gap: 8px; }
+
+  .topbar nav a { font-size: 9px; }
+
+  .movie-grid { gap: 13px 9px; }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
