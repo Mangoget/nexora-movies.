@@ -342,3 +342,24 @@ if (connectBotBtn) {
   });
 }
 
+
+
+// Connect NEXORA Poster Maker Bot
+const connectPosterBotBtn = document.getElementById('connectPosterBotBtn');
+
+if (connectPosterBotBtn) {
+  connectPosterBotBtn.addEventListener('click', async () => {
+    const status = document.getElementById('posterBotStatus');
+    connectPosterBotBtn.disabled = true;
+    status.textContent = 'Connecting Poster Maker Bot...';
+
+    try {
+      await request('/api/telegram/poster-webhook', 'POST', {});
+      status.textContent = 'Poster Maker Bot connected. Open @NEXORA_Poster_Maker_Bot and send /start.';
+    } catch (error) {
+      status.textContent = 'Connection failed: ' + error.message;
+    } finally {
+      connectPosterBotBtn.disabled = false;
+    }
+  });
+}
