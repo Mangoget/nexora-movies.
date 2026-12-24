@@ -374,6 +374,55 @@ async function telegramMovieUpdate(update, e) {
   );
 }
 
+
+// NEXORA Poster Maker: Telegram-hosted image streamed through this Worker (no R2).
+async function posterTg(env, method, payload = {}) {
+  if (!env.NEXORA_POSTER_BOT_TOKEN) throw Error("NEXORA_POSTER_BOT_TOKEN secret missing.");
+  const res = await fetch(`https://api.telegram.org/bot${env.NEXORA_POSTER_BOT_TOKEN}/${method}`, {
+    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) throw Error(data.description || "Telegram API error");
+  return data.result;
+}
+async function posterBotUpdate(update, env, origin) {
+  const m = update.message;
+  if (!m?.chat?.id || !m?.from?.id) return;
+  const chatId = String(m.chat.id);
+  if (String(m.from.id) !== TG_ADMIN_ID || m.chat.type !== "private") return;
+  const text = String(m.text || "").trim();
+  if (text === "/start" || text === "/help") {
+    return posterTg(env, "sendMessage", {chat_id:chatId,
+      text:"NEXORA+ POSTER MAKER\\n\\nSend a poster as a Telegram photo or image document. I will reply with a direct image URL for NEXORA Admin."});
+  }
+  const photo = m.photo?.length ? m.photo[m.photo.length - 1] : null;
+  const doc = m.document && /^image\/(jpeg|png|webp|gif)$/i.test(m.document.mime_type || "") ? m.document : null;
+  const file = photo || doc;
+  if (!file?.file_id) {
+    return posterTg(env, "sendMessage", {chat_id:chatId,text:"Please send a poster as a photo or image file."});
+  }
+  const posterUrl = `${origin}/poster/${encodeURIComponent(file.file_id)}`;
+  return posterTg(env, "sendMessage", {chat_id:chatId,
+    text:`✅ Poster URL created:\\n\\n${posterUrl}\\n\\nCopy this into NEXORA Admin → Poster URL.`});
+}
+async function serveTelegramPoster(request, env) {
+  if (!env.NEXORA_POSTER_BOT_TOKEN) return new Response("Poster bot is not configured.", {status:503});
+  const fileId = decodeURIComponent(new URL(request.url).pathname.slice("/poster/".length));
+  if (!fileId || fileId.length > 1024) return new Response("Invalid poster ID.", {status:400});
+  const metaRes = await fetch(`https://api.telegram.org/bot${env.NEXORA_POSTER_BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
+  const meta = await metaRes.json();
+  if (!metaRes.ok || !meta.ok || !meta.result?.file_path) return new Response("Poster not found.", {status:404});
+  const imageRes = await fetch(`https://api.telegram.org/file/bot${env.NEXORA_POSTER_BOT_TOKEN}/${meta.result.file_path}`);
+  if (!imageRes.ok || !imageRes.body) return new Response("Could not load poster.", {status:502});
+  const ext = (meta.result.file_path.split(".").pop() || "").toLowerCase();
+  const types = {jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+  return new Response(imageRes.body, {headers:{
+    "Content-Type":types[ext] || "application/octet-stream",
+    "Cache-Control":"public, max-age=86400",
+    "X-Content-Type-Options":"nosniff"
+  }});
+}
+
 async function handleApi(r, e, u) {
   const p = u.pathname;
   const method = r.method;
@@ -460,6 +509,19 @@ async function handleApi(r, e, u) {
     });
 
     return json({ ok: true, webhook });
+  }
+
+
+  if (p === "/api/telegram/poster-webhook" && method === "POST") {
+    if (!e.NEXORA_POSTER_BOT_TOKEN || !e.NEXORA_POSTER_WEBHOOK_SECRET)
+      return json({error:"Poster bot token or webhook secret is missing."},503);
+    const webhook = new URL("/telegram/poster-webhook", u.origin).href;
+    const result = await fetch(`https://api.telegram.org/bot${e.NEXORA_POSTER_BOT_TOKEN}/setWebhook`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url:webhook,secret_token:e.NEXORA_POSTER_WEBHOOK_SECRET,allowed_updates:["message"]})
+    }).then(x=>x.json());
+    if (!result.ok) return json({error:result.description || "Could not set poster webhook."},502);
+    return json({ok:true,webhook});
   }
 
   if (p === "/api/movies" && method === "POST") {
@@ -552,6 +614,30 @@ async function handleApi(r, e, u) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+
+    if (url.pathname.startsWith("/poster/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed.",{status:405});
+      try {
+        const response = await serveTelegramPoster(request,env);
+        return request.method === "HEAD" ? new Response(null,{status:response.status,headers:response.headers}) : response;
+      } catch (err) {
+        console.error("Poster proxy error:",err);
+        return new Response("Poster service error.",{status:502});
+      }
+    }
+    if (url.pathname === "/telegram/poster-webhook" && request.method === "POST") {
+      if (!env.NEXORA_POSTER_WEBHOOK_SECRET ||
+          request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.NEXORA_POSTER_WEBHOOK_SECRET)
+        return new Response("Forbidden",{status:403});
+      try {
+        await posterBotUpdate(await request.json(),env,url.origin);
+        return new Response("OK");
+      } catch (err) {
+        console.error("Poster bot webhook error:",err);
+        return new Response("Webhook error",{status:500});
+      }
+    }
 
     if (
       url.pathname === "/telegram/filter-webhook" &&
