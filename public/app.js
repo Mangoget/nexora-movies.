@@ -243,22 +243,22 @@ async function api(path) {
 
     const movie = heroMovies[slideIndex];
 
-    // Show the original poster without a white gradient overlay.
-    heroImage.classList.remove('is-portrait');
-    heroImage.style.backgroundImage = movie.poster
-      ? `url("${String(movie.poster).replace(/["\\]/g, '')}")`
-      : 'linear-gradient(120deg,#e9e2ff,#c9baf7)';
-
-    // Portrait posters should be shown in full in the hero instead of being
-    // enlarged and cropped by background-size: cover.
-    if (movie.poster) {
+    // Render the poster in its native portrait ratio and animate each transition.
+    heroImage.classList.remove('is-portrait', 'is-changing');
+    void heroImage.offsetWidth;
+    heroImage.classList.add('is-changing');
+    const posterUrl = movie.poster ? String(movie.poster).replace(/["\\]/g, '') : '';
+    heroImage.style.backgroundImage = posterUrl
+      ? `url("${posterUrl}")`
+      : 'linear-gradient(120deg,#24143d,#11111b)';
+    if (posterUrl) {
       const posterProbe = new Image();
       posterProbe.onload = () => {
-        if (movie === heroMovies[slideIndex] && posterProbe.naturalHeight > posterProbe.naturalWidth) {
+        if (heroMovies[slideIndex]?.poster === movie.poster && posterProbe.naturalHeight >= posterProbe.naturalWidth) {
           heroImage.classList.add('is-portrait');
         }
       };
-      posterProbe.src = movie.poster;
+      posterProbe.src = posterUrl;
     }
 
     heroImage.querySelector('.nh-hero-copy').innerHTML = `
@@ -301,20 +301,21 @@ async function api(path) {
 
   function startSlider() {
     clearInterval(slideTimer);
-
-    if (heroMovies.length > 1) {
-      slideTimer = setInterval(
-        () => showSlide(slideIndex + 1),
-        4000
-      );
-    }
+    slideTimer = null;
+    if (heroMovies.length < 2 || document.hidden) return;
+    slideTimer = setInterval(() => showSlide(slideIndex + 1), 4500);
   }
 
   function renderHero() {
-    heroMovies = movies.slice(0, 5);
+    const seen = new Set();
+    heroMovies = movies.filter(movie => {
+      const key = String(movie.id || movie.poster || movie.title || '');
+      if (!key || seen.has(key) || !movie.poster) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 5);
 
     if (!heroMovies.length) return;
-
     showSlide(0);
     startSlider();
   }
@@ -328,6 +329,17 @@ async function api(path) {
     showSlide(slideIndex + 1);
     startSlider();
   };
+
+  document.addEventListener('visibilitychange', startSlider);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    } else {
+      startSlider();
+    }
+  });
 
   $('heroExplore').onclick = () =>
     $('trending').scrollIntoView({ behavior: 'smooth' });
