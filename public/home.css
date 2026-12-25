@@ -172,26 +172,25 @@ body.nex-home{margin:0;background:#f7f6fc;color:#11152f;font-family:'DM Sans',Ar
 }
 
 
-/* NEXORA compact mobile hero: match the poster-card height */
-@media (max-width:650px){
- .nex-home .nh-hero-image{height:160px!important;min-height:160px;border-radius:12px;background-position:center center}
- .nex-home .nh-hero-image:after{background:linear-gradient(0deg,rgba(8,7,15,.88),rgba(8,7,15,.28) 78%,rgba(8,7,15,.08))}
- .nex-home .nh-hero-image.is-portrait{background-size:auto 100%;background-position:right center}
- .nex-home .nh-hero-copy{left:11px;right:38px;bottom:18px;top:auto;width:auto;max-height:132px;overflow:hidden}
- .nex-home .nh-hero-copy .nh-kicker{font-size:7px;letter-spacing:1px;margin:0 0 3px}
- .nex-home .nh-hero-copy h1{font-size:17px;line-height:1.05;letter-spacing:-.45px;margin:0 0 4px}
- .nex-home .nh-hero-copy>p:not(.nh-kicker){font-size:8px;line-height:1.2;margin:0 0 4px;max-width:100%;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
- .nex-home .nh-hero-tags{gap:4px;margin:3px 0}
- .nex-home .nh-hero-tags span{padding:3px 5px;font-size:7px;line-height:1.1}
- .nex-home .nh-explore{padding:5px 8px;font-size:8px;border-radius:7px}
- .nex-home .nh-hero-arrow{width:25px;height:25px;font-size:18px;top:42%}
- .nex-home .nh-prev{left:5px}.nex-home .nh-next{right:5px}
- .nex-home .nh-dots{bottom:5px;gap:4px}
- .nex-home .nh-dots button{width:5px;height:5px}
- .nex-home .nh-dots button.active{width:13px}
- .nex-home .nh-hero{padding:8px 12px 0}
-}
-@media(max-width:380px){
- .nex-home .nh-hero-image{height:150px!important;min-height:150px}
- .nex-home .nh-hero-copy{bottom:17px;max-height:125px}
+/* NEXORA hero: true 9:16 mobile poster and reliable portrait display */
+@media(max-width:650px){
+ .nex-home .nh-hero-image{
+   height:auto;
+   aspect-ratio:9 / 16;
+   background-size:contain;
+   background-position:center center;
+   background-repeat:no-repeat;
+   background-color:#17131f;
+ }
+ .nex-home .nh-hero-image.is-portrait{
+   background-size:contain;
+   background-position:center center;
+ }
+ .nex-home .nh-hero-copy{
+   bottom:18px;
+   left:14px;
+   right:14px;
+ }
+ .nex-home .nh-hero-copy h1{font-size:clamp(22px,6vw,30px);}
+ .nex-home .nh-hero-copy>p:not(.nh-kicker){font-size:10px;line-height:1.35;}
 }

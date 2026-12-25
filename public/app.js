@@ -305,13 +305,13 @@ async function api(path) {
     if (heroMovies.length > 1) {
       slideTimer = setInterval(
         () => showSlide(slideIndex + 1),
-        5000
+        4000
       );
     }
   }
 
   function renderHero() {
-    heroMovies = movies.slice(0, 1);
+    heroMovies = movies.slice(0, 5);
 
     if (!heroMovies.length) return;
 
