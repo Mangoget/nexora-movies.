@@ -88,8 +88,14 @@ async function api(path) {
   }
 
   function renderRows() {
-    const trending = movies.slice(0, 8);
-    const recent = [...movies]
+    // Keep the featured hero movie out of the two poster rows so the same
+    // uploaded poster is not repeated immediately below the large banner.
+    const featuredId = heroMovies[0]?.id ?? movies[0]?.id;
+    const lowerMovies = movies.filter(movie =>
+      String(movie.id) !== String(featuredId)
+    );
+    const trending = lowerMovies.slice(0, 8);
+    const recent = [...lowerMovies]
       .sort((a, b) => getDate(b) - getDate(a))
       .slice(0, 8);
 
@@ -238,9 +244,22 @@ async function api(path) {
     const movie = heroMovies[slideIndex];
 
     // Show the original poster without a white gradient overlay.
+    heroImage.classList.remove('is-portrait');
     heroImage.style.backgroundImage = movie.poster
       ? `url("${String(movie.poster).replace(/["\\]/g, '')}")`
       : 'linear-gradient(120deg,#e9e2ff,#c9baf7)';
+
+    // Portrait posters should be shown in full in the hero instead of being
+    // enlarged and cropped by background-size: cover.
+    if (movie.poster) {
+      const posterProbe = new Image();
+      posterProbe.onload = () => {
+        if (movie === heroMovies[slideIndex] && posterProbe.naturalHeight > posterProbe.naturalWidth) {
+          heroImage.classList.add('is-portrait');
+        }
+      };
+      posterProbe.src = movie.poster;
+    }
 
     heroImage.querySelector('.nh-hero-copy').innerHTML = `
       <p class="nh-kicker">NEXORA PRESENTS</p>
@@ -292,7 +311,7 @@ async function api(path) {
   }
 
   function renderHero() {
-    heroMovies = movies.slice(0, 5);
+    heroMovies = movies.slice(0, 1);
 
     if (!heroMovies.length) return;
 
@@ -385,10 +404,10 @@ async function api(path) {
       const data = await api('/api/movies');
       movies = Array.isArray(data.movies) ? data.movies : [];
 
+      renderHero();
       renderRows();
       renderGenres();
       renderAll();
-      renderHero();
 
       try {
         const config = await api('/api/config');
