@@ -393,7 +393,7 @@ async function posterBotUpdate(update, env, origin) {
   const text = String(m.text || "").trim();
   if (text === "/start" || text === "/help") {
     return posterTg(env, "sendMessage", {chat_id:chatId,
-      text:"NEXORA+ POSTER MAKER\\n\\nSend a poster as a Telegram photo or image document. I will reply with a direct image URL for NEXORA Admin."});
+      text:"NEXORA POSTER MAKER\n\nSend a poster as a Telegram photo or image document. I will reply with a direct image URL for NEXORA Admin."});
   }
   const photo = m.photo?.length ? m.photo[m.photo.length - 1] : null;
   const doc = m.document && /^image\/(jpeg|png|webp|gif)$/i.test(m.document.mime_type || "") ? m.document : null;
@@ -401,13 +401,23 @@ async function posterBotUpdate(update, env, origin) {
   if (!file?.file_id) {
     return posterTg(env, "sendMessage", {chat_id:chatId,text:"Please send a poster as a photo or image file."});
   }
-  const posterUrl = `${origin}/poster/${encodeURIComponent(file.file_id)}`;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS poster_links (
+    short_id TEXT PRIMARY KEY,
+    file_id TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`).run();
+  const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const bytes = new Uint8Array(7);
+  crypto.getRandomValues(bytes);
+  const shortId = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+  await env.DB.prepare("INSERT INTO poster_links (short_id,file_id) VALUES (?,?)")
+    .bind(shortId, file.file_id).run();
+  const posterUrl = `${origin}/p/${shortId}`;
   return posterTg(env, "sendMessage", {chat_id:chatId,
-    text:`✅ Poster URL created:\\n\\n${posterUrl}\\n\\nCopy this into NEXORA Admin → Poster URL.`});
+    text:`✅ Poster URL created:\n${posterUrl}\n\nCopy this into NEXORA Admin → Poster URL.`});
 }
-async function serveTelegramPoster(request, env) {
+async function serveTelegramPoster(fileId, env) {
   if (!env.NEXORA_POSTER_BOT_TOKEN) return new Response("Poster bot is not configured.", {status:503});
-  const fileId = decodeURIComponent(new URL(request.url).pathname.slice("/poster/".length));
   if (!fileId || fileId.length > 1024) return new Response("Invalid poster ID.", {status:400});
   const metaRes = await fetch(`https://api.telegram.org/bot${env.NEXORA_POSTER_BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
   const meta = await metaRes.json();
@@ -616,10 +626,26 @@ export default {
     const url = new URL(request.url);
 
 
+    if (url.pathname.startsWith("/p/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed.",{status:405});
+      try {
+        const shortId = url.pathname.slice(3);
+        if (!/^[A-Za-z0-9]{7}$/.test(shortId)) return new Response("Poster not found.",{status:404});
+        const row = await env.DB.prepare("SELECT file_id FROM poster_links WHERE short_id=?").bind(shortId).first();
+        if (!row?.file_id) return new Response("Poster not found.",{status:404});
+        const response = await serveTelegramPoster(row.file_id,env);
+        return request.method === "HEAD" ? new Response(null,{status:response.status,headers:response.headers}) : response;
+      } catch (err) {
+        console.error("Short poster link error:",err);
+        return new Response("Poster service error.",{status:502});
+      }
+    }
+
     if (url.pathname.startsWith("/poster/")) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed.",{status:405});
       try {
-        const response = await serveTelegramPoster(request,env);
+        const fileId = decodeURIComponent(url.pathname.slice("/poster/".length));
+        const response = await serveTelegramPoster(fileId,env);
         return request.method === "HEAD" ? new Response(null,{status:response.status,headers:response.headers}) : response;
       } catch (err) {
         console.error("Poster proxy error:",err);
