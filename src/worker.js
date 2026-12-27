@@ -84,6 +84,32 @@ async function body(r) {
   catch { return null; }
 }
 
+function isNowShortUrl(value) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return host === "nowshort.com" || host.endsWith(".nowshort.com");
+  } catch { return false; }
+}
+
+async function shortenWithNowShort(env, destinationUrl) {
+  if (!env.NOWSHORT_API_TOKEN) throw Error("NOWSHORT_API_TOKEN secret is missing.");
+  if (isNowShortUrl(destinationUrl)) return destinationUrl;
+  const endpoint = new URL("https://nowshort.com/api");
+  endpoint.searchParams.set("api", env.NOWSHORT_API_TOKEN);
+  endpoint.searchParams.set("url", destinationUrl);
+  const response = await fetch(endpoint.toString(), { method: "GET", headers: { Accept: "application/json" } });
+  if (!response.ok) throw Error(`NowShort API returned HTTP ${response.status}.`);
+  const raw = await response.text();
+  let data;
+  try { data = JSON.parse(raw); } catch { data = raw.trim(); }
+  const shortUrl = typeof data === "string" ? data : (data?.shortenedUrl || data?.shortened_url || data?.url || "");
+  if ((typeof data === "object" && data?.status && data.status !== "success") || !shortUrl) throw Error("NowShort did not return a valid shortened URL.");
+  let parsed;
+  try { parsed = new URL(String(shortUrl)); } catch { throw Error("NowShort returned an invalid short URL."); }
+  if (!["https:", "http:"].includes(parsed.protocol)) throw Error("NowShort returned an unsupported URL.");
+  return parsed.href;
+}
+
 function cleanMovie(m) {
   const o = {};
 
@@ -239,11 +265,15 @@ async function publishTelegramMovie(e, chatId, userId) {
     );
   }
 
+  const originalLink = movie.link;
+  try { movie.link = await shortenWithNowShort(e, movie.link); }
+  catch (err) { return tgMessage(e, chatId, "Short link creation failed. Movie was not published. " + safeText(err.message, 220)); }
+
   const id = crypto.randomUUID();
 
   await e.DB.prepare(`
     INSERT INTO movies
-      (id,title,year,language,genre,poster,description,link)
+      (id,title,year,language,genre,poster,description,link,original_link)
     VALUES (?,?,?,?,?,?,?,?)
   `).bind(
     id,
@@ -253,7 +283,8 @@ async function publishTelegramMovie(e, chatId, userId) {
     movie.genre,
     movie.poster,
     movie.description,
-    movie.link
+    movie.link,
+    originalLink
   ).run();
 
   await clearTelegramState(e, userId);
@@ -544,18 +575,22 @@ async function handleApi(r, e, u) {
       return json({ error: err.message }, 400);
     }
 
+    const originalLink = movie.link;
+    try { movie.link = await shortenWithNowShort(e, movie.link); }
+    catch (err) { return json({ error: "Short link creation failed: " + err.message }, 502); }
+
     const id = crypto.randomUUID();
 
     await e.DB.prepare(`
       INSERT INTO movies
-        (id,title,year,language,genre,poster,description,link)
+        (id,title,year,language,genre,poster,description,link,original_link)
       VALUES (?,?,?,?,?,?,?,?)
     `).bind(
       id, movie.title, movie.year, movie.language,
-      movie.genre, movie.poster, movie.description, movie.link
+      movie.genre, movie.poster, movie.description, movie.link, originalLink
     ).run();
 
-    return json({ ok: true, id }, 201);
+    return json({ ok: true, id, shortLink: movie.link }, 201);
   }
 
   const match = p.match(/^\/api\/movies\/([a-f0-9-]+)$/i);
@@ -570,14 +605,18 @@ async function handleApi(r, e, u) {
       return json({ error: err.message }, 400);
     }
 
+    const originalLink = movie.link;
+    try { movie.link = await shortenWithNowShort(e, movie.link); }
+    catch (err) { return json({ error: "Short link creation failed: " + err.message }, 502); }
+
     const result = await e.DB.prepare(`
       UPDATE movies
       SET title=?,year=?,language=?,genre=?,poster=?,
-          description=?,link=?,updated_at=CURRENT_TIMESTAMP
+          description=?,link=?,original_link=?,updated_at=CURRENT_TIMESTAMP
       WHERE id=?
     `).bind(
       movie.title, movie.year, movie.language, movie.genre,
-      movie.poster, movie.description, movie.link, match[1]
+      movie.poster, movie.description, movie.link, originalLink, match[1]
     ).run();
 
     return result.meta?.changes
