@@ -274,7 +274,7 @@ async function publishTelegramMovie(e, chatId, userId) {
   await e.DB.prepare(`
     INSERT INTO movies
       (id,title,year,language,genre,poster,description,link,original_link)
-    VALUES (?,?,?,?,?,?,?,?)
+    VALUES (?,?,?,?,?,?,?,?,?)
   `).bind(
     id,
     movie.title,
@@ -584,7 +584,7 @@ async function handleApi(r, e, u) {
     await e.DB.prepare(`
       INSERT INTO movies
         (id,title,year,language,genre,poster,description,link,original_link)
-      VALUES (?,?,?,?,?,?,?,?)
+      VALUES (?,?,?,?,?,?,?,?,?)
     `).bind(
       id, movie.title, movie.year, movie.language,
       movie.genre, movie.poster, movie.description, movie.link, originalLink
