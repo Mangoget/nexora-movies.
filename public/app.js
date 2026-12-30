@@ -214,20 +214,21 @@ async function api(path) {
       movie.description || 'Movie details will be added soon.';
 
     const link = $('watchLink');
+    const variants = Array.isArray(movie.variants) ? movie.variants : [];
     link.href = movie.link || '#';
-    link.hidden = !movie.link;
+    link.hidden = !movie.link || variants.some(v => v.link);
     let variantsBox = $('modalVariants');
     if (!variantsBox) {
       variantsBox = document.createElement('div');
       variantsBox.id = 'modalVariants';
       link.parentElement.insertBefore(variantsBox, link);
     }
-    const variants = Array.isArray(movie.variants) ? movie.variants : [];
     variantsBox.innerHTML = variants.length
-      ? '<p class="nh-modal-meta">AVAILABLE DOWNLOAD QUALITIES</p>' +
+      ? '<p class="nh-modal-meta">CHOOSE DOWNLOAD QUALITY</p>' +
         '<div class="nh-hero-tags">' + variants.map(v =>
-          '<span>' + esc(v.quality || 'Unknown') +
-          (v.languages ? ' · ' + esc(v.languages) : '') + '</span>'
+          v.link
+            ? '<a class="nh-explore" href="' + esc(v.link) + '" target="_blank" rel="noopener">Download ' + esc(v.quality || 'Unknown') + (v.languages ? ' · ' + esc(v.languages) : '') + ' ↗</a>'
+            : '<span>' + esc(v.quality || 'Unknown') + (v.languages ? ' · ' + esc(v.languages) : '') + ' · link pending</span>'
         ).join('') + '</div>'
       : '';
 
