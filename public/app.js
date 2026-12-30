@@ -216,6 +216,20 @@ async function api(path) {
     const link = $('watchLink');
     link.href = movie.link || '#';
     link.hidden = !movie.link;
+    let variantsBox = $('modalVariants');
+    if (!variantsBox) {
+      variantsBox = document.createElement('div');
+      variantsBox.id = 'modalVariants';
+      link.parentElement.insertBefore(variantsBox, link);
+    }
+    const variants = Array.isArray(movie.variants) ? movie.variants : [];
+    variantsBox.innerHTML = variants.length
+      ? '<p class="nh-modal-meta">AVAILABLE DOWNLOAD QUALITIES</p>' +
+        '<div class="nh-hero-tags">' + variants.map(v =>
+          '<span>' + esc(v.quality || 'Unknown') +
+          (v.languages ? ' · ' + esc(v.languages) : '') + '</span>'
+        ).join('') + '</div>'
+      : '';
 
     $('movieModal').hidden = false;
     document.body.style.overflow = 'hidden';
