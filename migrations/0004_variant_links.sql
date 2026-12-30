@@ -1,0 +1,2 @@
+ALTER TABLE movie_variants ADD COLUMN link TEXT NOT NULL DEFAULT '';
+ALTER TABLE movie_variants ADD COLUMN original_link TEXT NOT NULL DEFAULT '';
