@@ -842,3 +842,55 @@ img {
   .nex-admin .admin-two { grid-template-columns: 1fr 1fr; }
   .nex-admin .admin-row-actions button { padding: 6px 7px; }
 }
+
+
+/* NEXORA 2026 finish pass — Admin Studio */
+.nex-admin{background:radial-gradient(ellipse at 88% 0%,rgba(112,74,205,.18),transparent 34%),#0b1020}
+.nex-admin .admin-topbar{box-shadow:0 8px 26px rgba(0,0,0,.12)}
+.nex-admin .admin-welcome{align-items:flex-end}
+.nex-admin .admin-welcome h1{letter-spacing:-1.8px}
+.nex-admin .admin-welcome-mark{opacity:.72}
+.nex-admin .admin-note{border-radius:12px;line-height:1.55}
+.nex-admin .admin-stats article,.nex-admin .admin-card{box-shadow:0 12px 35px rgba(0,0,0,.10)}
+.nex-admin .admin-stats article{transition:transform .2s,border-color .2s}
+.nex-admin .admin-stats article:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.4)}
+.nex-admin .admin-card{border-radius:15px}
+.nex-admin .admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nex-admin .admin-form input,.nex-admin .admin-form textarea,.nex-admin .admin-form select{transition:border-color .2s,box-shadow .2s}
+.nex-admin .admin-form input:focus,.nex-admin .admin-form textarea:focus,.nex-admin .admin-form select:focus{border-color:#9b7af2;box-shadow:0 0 0 3px rgba(139,92,246,.14)}
+.nex-admin .primary-btn,.nex-admin .secondary-btn,.nex-admin .admin-logout{transition:transform .18s,filter .18s,border-color .18s}
+.nex-admin .primary-btn:hover,.nex-admin .secondary-btn:hover,.nex-admin .admin-logout:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.nex-admin .admin-movie-row{gap:12px}
+.nex-admin .admin-movie-thumb{border:1px solid var(--admin-line);flex-shrink:0}
+.nex-admin .admin-row-actions button:hover{border-color:#9b7af2}
+.nex-admin .admin-poster-preview{background:#0d1425;border:1px dashed rgba(167,139,250,.35);min-height:190px}
+.nex-admin .admin-poster-preview img{max-height:290px}
+.nex-admin .telegram-bot-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nex-admin .admin-help{line-height:1.65}
+.nex-admin .admin-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nex-admin .admin-login-card{box-shadow:0 25px 80px rgba(0,0,0,.22)}
+.nex-admin button:focus-visible,.nex-admin a:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+@media(max-width:700px){
+ .nex-admin .admin-welcome{align-items:center}
+ .nex-admin .admin-welcome-mark{font-size:40px}
+ .nex-admin .admin-work-grid{gap:12px}
+ .nex-admin .admin-card{margin-bottom:13px}
+ .nex-admin .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .nex-admin .admin-stats article{padding:11px 9px;min-width:0}
+ .nex-admin .admin-stats article span{font-size:9px;line-height:1.3}
+ .nex-admin .admin-stats article strong{font-size:19px;overflow-wrap:anywhere}
+ .nex-admin .admin-stats article small{font-size:9px}
+ .nex-admin .admin-row-actions{flex-direction:row}
+ .nex-admin .admin-footer{flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .nex-admin .admin-stats{grid-template-columns:1fr}
+ .nex-admin .admin-stats article{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .nex-admin .admin-stats article small{display:none}
+ .nex-admin .admin-row-actions button{padding:7px 8px;font-size:11px}
+ .nex-admin .admin-movie-row{align-items:flex-start;flex-wrap:wrap}
+ .nex-admin .admin-row-actions{margin-left:60px}
+}
+@media(prefers-reduced-motion:reduce){
+ .nex-admin *, .nex-admin *::before,.nex-admin *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
